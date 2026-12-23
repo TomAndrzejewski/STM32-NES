@@ -14,6 +14,9 @@ foreach(TEST_FILE ${DEFENCE_TESTS})
         ${CMAKE_SOURCE_DIR}/sources/platform/src/startup_stm32f446retx.s
         ${CMAKE_SOURCE_DIR}/sources/platform/src/syscalls.c
         ${CMAKE_SOURCE_DIR}/sources/platform/src/sysmem.c
+        ${CMAKE_SOURCE_DIR}/sources/platform/src/CppRuntime.cpp
+        ${CMAKE_SOURCE_DIR}/sources/platform/src/BoardAssert.c
+        ${CMAKE_SOURCE_DIR}/sources/platform/src/printf_logger.c
     )
 
     set_target_properties(${TEST_TARGET} PROPERTIES SUFFIX ".elf")

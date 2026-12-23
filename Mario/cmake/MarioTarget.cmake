@@ -14,7 +14,57 @@ set(MARIO_CHECK_SYMBOLS_SCRIPT
 # Max stack frame of a single function, in bytes (whole MSP stack is 1 KB)
 set(MARIO_MAX_STACK_FRAME 512)
 
+# -----------------------------------------------------------------------------
+# Applies all settings to TARGET and adds the forbidden symbols check.
+#
+# The check of paths to abort is valid only for optimized code, so outside
+# a Release configuration TARGET gets a twin image <name>_o2check built from
+# the same sources with Release flags. The twin is built before TARGET and
+# fails the build exactly like a Release build would.
+# -----------------------------------------------------------------------------
 function(mario_configure_target TARGET)
+
+    if(CMAKE_BUILD_TYPE STREQUAL "Release")
+        mario_apply_settings(${TARGET} CONFIG)
+        mario_add_symbol_check(${TARGET} "")
+        return()
+    endif()
+
+    mario_apply_settings(${TARGET} CONFIG)
+    mario_add_symbol_check(${TARGET} --skip-optimized-rules)
+
+    string(REGEX REPLACE "\\.elf$" "" TARGET_BASE ${TARGET})
+    set(TWIN ${TARGET_BASE}_o2check)
+
+    get_target_property(TARGET_SOURCES ${TARGET} SOURCES)
+    add_executable(${TWIN} EXCLUDE_FROM_ALL ${TARGET_SOURCES})
+    set_target_properties(${TWIN} PROPERTIES SUFFIX ".elf")
+
+    mario_apply_settings(${TWIN} RELEASE)
+    mario_add_symbol_check(${TWIN} "")
+
+    add_dependencies(${TARGET} ${TWIN})
+
+endfunction()
+
+# -----------------------------------------------------------------------------
+# Compiler and linker settings.
+# OPTIMIZATION: CONFIG follows the build configuration, RELEASE forces Release flags.
+# -----------------------------------------------------------------------------
+function(mario_apply_settings TARGET OPTIMIZATION)
+
+    if(OPTIMIZATION STREQUAL "RELEASE")
+        set(OPTIMIZATION_FLAGS -O2)
+        set(OPTIMIZATION_DEFINITIONS "")
+    else()
+        set(OPTIMIZATION_FLAGS
+            $<$<CONFIG:Debug>:-O0 -g3>
+            $<$<CONFIG:Release>:-O2>
+        )
+        set(OPTIMIZATION_DEFINITIONS
+            $<$<CONFIG:Debug>:DEBUG>
+        )
+    endif()
 
     set_target_properties(${TARGET} PROPERTIES
         C_STANDARD 11
@@ -56,12 +106,11 @@ function(mario_configure_target TARGET)
         -Werror=stack-usage=${MARIO_MAX_STACK_FRAME}
 
         # Debug / Release
-        $<$<CONFIG:Debug>:-O0 -g3>
-        $<$<CONFIG:Release>:-O2>
+        ${OPTIMIZATION_FLAGS}
     )
 
     target_compile_definitions(${TARGET} PRIVATE
-        $<$<CONFIG:Debug>:DEBUG>
+        ${OPTIMIZATION_DEFINITIONS}
     )
 
     # Own headers
@@ -119,11 +168,17 @@ function(mario_configure_target TARGET)
 
     set_property(TARGET ${TARGET} APPEND PROPERTY LINK_DEPENDS ${MARIO_LINKER_SCRIPT})
 
-    # -------------------------------------------------------------------------
-    # Forbidden symbols check, runs right after linking
-    # -------------------------------------------------------------------------
+endfunction()
+
+# -----------------------------------------------------------------------------
+# Forbidden symbols check, runs right after linking.
+# SCRIPT_OPTIONS: empty or --skip-optimized-rules
+# -----------------------------------------------------------------------------
+function(mario_add_symbol_check TARGET SCRIPT_OPTIONS)
+
     add_custom_command(TARGET ${TARGET} POST_BUILD
         COMMAND ${MARIO_CHECK_SYMBOLS_SCRIPT}
+                ${SCRIPT_OPTIONS}
                 ${CMAKE_NM}
                 $<TARGET_FILE:${TARGET}>
                 $<TARGET_OBJECTS:${TARGET}>

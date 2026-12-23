@@ -14,9 +14,21 @@ The rules below make each of these problems **fail the build** instead of the MC
 | 1. Compiler | `cmake/MarioTarget.cmake` | C++23 with `-fno-exceptions`, `-fno-rtti`, `-fno-threadsafe-statics`, stack frame limit of a single function |
 | 2. Linker | `cmake/MarioTarget.cmake` | allocation functions are wrapped (`--wrap`) and the wrappers do not exist, so any heap use is an undefined reference |
 | 3. Symbol check | `cmake/check_elf_symbols.sh` | after every link, scans the elf and object files for forbidden symbols and fails with an explanation |
+| Runtime traps | `sources/platform/src/CppRuntime.cpp` | C++ runtime hooks the compiler may reference (`operator delete`, `__cxa_pure_virtual`) end in `BOARD_ASSERT` |
 
 The game and every test image use the same `mario_configure_target()`, so the tests
 check exactly the settings the game is built with.
+
+### Same verdict in Debug and Release
+
+Paths to `abort()` (`value()`, `at()`, ...) can only be judged on optimized code:
+at `-O0` the compiler keeps dead branches, e.g. an unreachable "throw" inside
+`std::visit`, and a correct program would fail the Debug build.
+
+So outside Release every image gets a twin `<name>_o2check.elf`, built from the same
+sources with Release flags. The twin is built first and checked with all rules.
+The `-O0` image skips only the rules that depend on optimization. As a result
+the Debug build fails exactly when the Release build would.
 
 ## Tests
 
@@ -38,14 +50,18 @@ the defence, and what build output is expected.
 | `09_isr_mangled` | handler without `extern "C"` | vector table keeps `Default_Handler`, first interrupt hangs the MCU | symbol check (object files) |
 | `10_local_static` | thread-safe guards of local statics | lock taken on first call, deadlock when an interrupt races the main loop | compiler flag, builds |
 | `11_stack_copy` | big struct passed by value | copy overflows the 1 KB stack and corrupts RAM | compiler |
+| `12_variant_visit` | false alarm on dead code at `-O0` | correct `std::visit` would fail the Debug build | builds (twin image) |
+| `13_virtual_interface` | virtual destructor needing the heap | any class with a virtual destructor fails to link | builds (runtime traps) |
 
 ## Running
 
-From `Mario/`, after `./ctarget.sh R B` (or `D`):
+From `Mario/`, after `./ctarget.sh D B` and `./ctarget.sh R B`:
 
 ```bash
-defence/run.sh R
+defence/run.sh
 ```
+
+Both configurations are tested by default, `defence/run.sh D` or `R` tests one.
 
 `PASS` means the defence worked: the image built when it should, or the build failed
 with the expected message. Logs of every test are in `build/<type>/defence_logs/`.
@@ -55,9 +71,17 @@ with the expected message. Logs of every test are in `build/<type>/defence_logs/
 - `undefined reference to '__wrap_malloc'` (or `__wrap_free`, `__wrap__malloc_r`):
   something uses the heap. The linker message names the object file that calls it.
 - `FORBIDDEN SYMBOL: ...` followed by `->` and a reason: the symbol check found it.
+  In a Debug build it may come from `Mario_o2check.elf`, the twin built with Release flags.
   To see who pulls the symbol in, search for it in the `.map` file next to the elf.
 - `stack usage is N bytes`: a single function needs more stack than allowed,
   usually because of a big local object or a copy of one.
+
+## Polymorphism on this MCU
+
+- A global object of a class with virtual functions is fine when its destructor is
+  trivial: give the interface a protected non-virtual destructor (see `13_virtual_interface`).
+- A virtual destructor makes the class non-trivially destructible: fine for objects on
+  the stack, forbidden for global ones (registered at exit, see `08_static_destructor`).
 
 ## Adding a test
 
