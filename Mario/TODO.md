@@ -34,7 +34,6 @@ Pisać, gdy pojawi się pierwsze miejsce, które tego potrzebuje.
 - [ ] Ostrzeżenia do włączenia w `CppStrict.h`, moduł po module, przy przepisywaniu
       (stan w Release z 24.12.2026): `old-style-cast` 64 w 14 plikach, `conversion` 17,
       `sign-conversion` 21, `shadow` 7, `pedantic` 37.
-- [ ] 7 ostrzeżeń w `printf_logger.cpp` (nieużywane parametry w buildzie Release).
 - [ ] Pomiar `<ranges>` przy `-O0`: ile rośnie Flash i stos w Debug w porównaniu z pętlą `for`.
 
 ## Punkt odniesienia

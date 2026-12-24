@@ -59,7 +59,7 @@ function(mario_apply_settings TARGET OPTIMIZATION)
     else()
         set(OPTIMIZATION_FLAGS
             $<$<CONFIG:Debug>:-O0 -g3>
-            $<$<CONFIG:Release>:-O2>
+            $<$<CONFIG:Release>:-O2 -g3>
         )
         set(OPTIMIZATION_DEFINITIONS
             $<$<CONFIG:Debug>:DEBUG>

@@ -93,7 +93,7 @@ with the expected message. Logs of every test are in `build/<type>/defence_logs/
 
 ## Reading a fault on the board
 
-A fault prints over SWO, in a Debug build with a debugger attached:
+A fault prints over SWO when a debugger is attached, in both Debug and Release:
 
 ```
 ### FAULT: BusFault ###
