@@ -17,6 +17,10 @@ void BOARD_AssertFailed(const char* func, int line)
 
 	printf_v("\n### ASSERT %s:%d ###\n", func, line);
 
-	__BKPT(0);   // halt the debugger
+	// Halt the debugger, without a debugger a breakpoint would escalate to a fault
+	if (CoreDebug->DHCSR & CoreDebug_DHCSR_C_DEBUGEN_Msk) {
+		__BKPT(0);
+	}
+
 	while (1);
 }

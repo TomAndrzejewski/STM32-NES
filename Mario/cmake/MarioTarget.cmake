@@ -102,6 +102,17 @@ function(mario_apply_settings TARGET OPTIMIZATION)
         -Werror=switch
         #-Wshadow
 
+        # C++ only: rules that new C++ code has to follow from the start
+        $<$<COMPILE_LANGUAGE:CXX>:-Werror=suggest-override>
+        $<$<COMPILE_LANGUAGE:CXX>:-Werror=overloaded-virtual>
+        $<$<COMPILE_LANGUAGE:CXX>:-Werror=non-virtual-dtor>
+        $<$<COMPILE_LANGUAGE:CXX>:-Werror=extra-semi>
+        $<$<COMPILE_LANGUAGE:CXX>:-Werror=zero-as-null-pointer-constant>
+        $<$<COMPILE_LANGUAGE:CXX>:-Werror=unused-result>
+
+        # C++ only: a named return value that is copied instead of built in place
+        $<$<COMPILE_LANGUAGE:CXX>:-Wnrvo>
+
         # Too big stack frame of a single function is an error
         -Werror=stack-usage=${MARIO_MAX_STACK_FRAME}
 

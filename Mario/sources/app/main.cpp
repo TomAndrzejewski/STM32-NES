@@ -28,6 +28,8 @@
 #include "Common_Defs.h"
 #include "BoardDefs.h"
 #include "BoardFunctions.h"
+#include "FaultHandler.h"
+#include "StackMonitor.h"
 #include "printf_logger.h"
 // #include "TimeoutTracker.h"
 
@@ -328,19 +330,6 @@ void DMA1_I2S3_TX_init(void)
 }
 
 
-void BusFault_Init()
-{
-	SCB->SHCSR |= SCB_SHCSR_BUSFAULTENA_Msk |
-              SCB_SHCSR_USGFAULTENA_Msk |
-              SCB_SHCSR_MEMFAULTENA_Msk;
-}
-
-extern "C" void BusFault_Handler(void)
-{
-    __BKPT(0);   // zatrzymaj debugger
-    while (1);
-}
-
 void print_start()
 {
  	printf_v("Welcome!\n");
@@ -349,8 +338,10 @@ void print_start()
 
 int main(void)
 {
+	StackMonitor::Init();
+
 	Flash_init();
-	BusFault_Init();
+	FaultHandler::Init();
 	Clock_init();
 	Uptime_init();
 	FPU_init();
@@ -368,6 +359,7 @@ int main(void)
 	printf_init();
 	print_start();
 
+	
 	RE_Init();
 	LCD_init();
 	I2S_Start();

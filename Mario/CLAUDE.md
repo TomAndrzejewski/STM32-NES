@@ -105,8 +105,8 @@ Gdy nie jesteś pewien, w jakim trybie jesteśmy, zapytaj, zamiast zgadywać.
 ## Konwencje kodu
 
 Zasady komentarzy i obsługi błędów obowiązują w obu językach. Nazewnictwo i układ pliku poniżej dotyczą
-kodu w C. Konwencje dla C++ ustalam sam, etapami, gdy dany problem pojawia się po raz pierwszy.
-Dopisuj je tu dopiero po mojej decyzji, a do tego czasu pytaj.
+kodu w C, a sekcja „Konwencje C++” kodu przepisanego na C++. Nowe konwencje C++ dopisuj dopiero
+po mojej decyzji, a do tego czasu pytaj.
 
 - Funkcje z prefiksem modułu wielkimi literami: `GAME_Update`, `PLAYER_GetDirtyRect`, `ENEMIES_UpdateFlags`.
 - Typy z sufiksem `_t` (`GameContext_t`, `Rect_t`), enumy z sufiksem `Enum` (`GameStateEnum`),
@@ -153,6 +153,64 @@ Sekcje w tej kolejności, każda (poza include'ami) pod banerem
 4. `PUBLIC FUNCTIONS`: w kolejności deklaracji w nagłówku.
 5. `PRIVATE FUNCTIONS`: w kolejności control flow, czyli tak, jak są wywoływane, idąc od funkcji publicznych
    w dół. Małe helpery (np. predykaty) na samym końcu.
+
+### Konwencje C++
+
+Kod w C zachowuje konwencje powyżej. Typ zmienia nazwę, gdy jego moduł przechodzi na C++.
+
+**Moduły**
+- Moduł bez stanu albo sprzęt w jednym egzemplarzu: `namespace` z wolnymi funkcjami;
+  stan i funkcje pomocnicze w anonimowym `namespace` w pliku `.cpp`.
+- Logika, która może mieć wiele egzemplarzy: klasa.
+- Moduł sprzętowy przekazywany jako zależność: jeden globalny obiekt `constinit`
+  przekazywany przez referencję, nie singleton.
+- Nazwy narzucone przez sprzęt lub linker zostają poza `namespace`, z `extern "C"`.
+
+**Nazewnictwo**
+- `PascalCase`: `namespace`, typy, wartości `enum class`, funkcje. `camelCase`: zmienne lokalne i argumenty.
+- Stałe `constexpr` z prefiksem `k` (`kMaxSize`). `WIELKIE_LITERY` tylko dla makr.
+- Prywatny stan z sufiksem `_` (pola klas, zmienne w anonimowym `namespace`). `g_` dla zmiennych
+  globalnych, `s_` dla zmiennych `static` w funkcjach i statycznych pól klas.
+- Typy bez sufiksów `_t` i `Enum`, nazwane po roli, bez powtarzania nazwy modułu (`Buzzer::Config`).
+- Skróty wielkimi literami (`LCD`); dwa skróty obok siebie można rozdzielić `_`.
+- Długość nazwy rośnie z zasięgiem: krótko w API z jasnym kontekstem, opisowo w logice.
+
+**Parametry i wyniki**
+- Wynik zwracany przez wartość. Parametr wejściowo-wyjściowy tylko wtedy, gdy funkcja zmienia
+  istniejący obiekt wołającego: jako wskaźnik, który nie może być pusty.
+- Wejście do 16 B przez wartość, większe przez `const T&`. Poza tym wskaźnik znaczy „może być pusty”,
+  referencja „zawsze istnieje”. Pola wskazujące na inne obiekty to wskaźniki.
+- `std::span` zamiast wskaźnika i rozmiaru.
+- Brak wyniku: `std::optional`, bez wartości specjalnych typu `-1`.
+- Błąd, na który wołający może zareagować: `std::expected` z jednym małym, wspólnym `enum class`
+  błędów (podzielonym na warstwy, gdy urośnie), nigdy przez `.value()`. Typ błędu nie jest
+  zagnieżdżony w szablonie klasy.
+- `[[nodiscard]]` na funkcjach zwracających `optional`, `expected` albo status.
+
+**Język i biblioteka**
+- Makro tylko tam, gdzie język nie wystarcza; w pozostałych przypadkach `constexpr`, funkcje, szablony.
+- Flagi bitowe jako `enum class` ze wspólnymi operatorami `|`, `&`, `~`.
+- `if constexpr` wszędzie, gdzie obie gałęzie się kompilują; `#ifdef` tylko tam, gdzie nie.
+- Tylko nazwane rzutowania i `std::bit_cast`. `reinterpret_cast` tylko w warstwie sprzętowej, bez `const_cast`.
+- Biblioteka standardowa: wolno to, co przechodzi warstwę obronną; przy pierwszym użyciu nowego
+  nagłówka sprawdź koszt Flash/RAM. Bez `std::function` i strumieni. W kodzie `consteval` wolno wszystko.
+
+**Błędy**
+- `static_assert` zawsze, gdy warunek jest znany w czasie kompilacji.
+- Ta sama asercja w kodzie `consteval` i w czasie działania: w kompilatorze przerywa build.
+- Gałąź niemożliwa (np. za kompletnym `switch`) kończy się asercją. Bez `std::unreachable` i `[[assume]]`.
+- Bez `noexcept`.
+
+**Pliki**
+- Nagłówek: `#pragma once`; `extern "C"` tylko w nagłówkach widzianych przez C albo deklarujących
+  symbole sprzętu i linkera; zmienne globalne tylko jako deklaracje `extern`; minimalne include'y,
+  deklaracja zapowiadająca tam, gdzie wystarcza wskaźnik lub referencja.
+- `.cpp`: include'y w kolejności jak w C, na końcu wspólny nagłówek z pragmami ścisłości.
+  Anonimowy `namespace` zamiast `static`.
+- Moduł-`namespace`: układ jak w pliku `.c` (banery, deklaracje pomocniczych na górze, funkcje publiczne,
+  definicje pomocniczych w kolejności wywołań).
+- Klasa: w nagłówku `public` przed `private`; metody w `.cpp` w kolejności z nagłówka; funkcje pomocnicze
+  bez dostępu do pól jako wolne funkcje w anonimowym `namespace`.
 
 ---
 

@@ -11,10 +11,12 @@ The rules below make each of these problems **fail the build** instead of the MC
 
 | Layer | Where | What it does |
 |---|---|---|
-| 1. Compiler | `cmake/MarioTarget.cmake` | C++23 with `-fno-exceptions`, `-fno-rtti`, `-fno-threadsafe-statics`, stack frame limit of a single function |
+| 1. Compiler | `cmake/MarioTarget.cmake` | C++23 with `-fno-exceptions`, `-fno-rtti`, `-fno-threadsafe-statics`, stack frame limit of a single function, C++ warnings as errors |
 | 2. Linker | `cmake/MarioTarget.cmake` | allocation functions are wrapped (`--wrap`) and the wrappers do not exist, so any heap use is an undefined reference |
 | 3. Symbol check | `cmake/check_elf_symbols.sh` | after every link, scans the elf and object files for forbidden symbols and fails with an explanation |
 | Runtime traps | `sources/platform/src/CppRuntime.cpp` | C++ runtime hooks the compiler may reference (`operator delete`, `__cxa_pure_virtual`) end in `BOARD_ASSERT` |
+| Fault report | `sources/platform/src/FaultHandler.cpp` | HardFault, MemManage, BusFault and UsageFault print where and why they happened instead of looping silently |
+| Stack monitor | `sources/platform/src/StackMonitor.cpp` | free RAM is filled with a pattern at start, the deepest stack use is reported with the game statistics |
 
 The game and every test image use the same `mario_configure_target()`, so the tests
 check exactly the settings the game is built with.
@@ -52,6 +54,8 @@ the defence, and what build output is expected.
 | `11_stack_copy` | big struct passed by value | copy overflows the 1 KB stack and corrupts RAM | compiler |
 | `12_variant_visit` | false alarm on dead code at `-O0` | correct `std::visit` would fail the Debug build | builds (twin image) |
 | `13_virtual_interface` | virtual destructor needing the heap | any class with a virtual destructor fails to link | builds (runtime traps) |
+| `14_atomic64` | `std::atomic<uint64_t>` | M4 has no 64-bit atomic instructions | linker |
+| `15_chrono_clock` | standard clocks (`steady_clock`, `system_clock`, `time()`) | link against a stub that always fails, time is meaningless | symbol check |
 
 ## Running
 
@@ -75,6 +79,64 @@ with the expected message. Logs of every test are in `build/<type>/defence_logs/
   To see who pulls the symbol in, search for it in the `.map` file next to the elf.
 - `stack usage is N bytes`: a single function needs more stack than allowed,
   usually because of a big local object or a copy of one.
+- `undefined reference to '__atomic_..._8'`: a 64-bit atomic. Use a 32-bit one,
+  or protect the 64-bit value with a critical section.
+- `-Werror=suggest-override`, `overloaded-virtual`, `non-virtual-dtor`, `extra-semi`,
+  `zero-as-null-pointer-constant`, `unused-result`: rules for C++ code, enforced from the start.
+  `unused-result` fires when a `[[nodiscard]]` result is ignored.
+- `-Wnrvo` (a warning, not an error): a named local is copied on return instead of
+  being built in the caller's place.
+- `-Werror=old-style-cast`: comes from `CppStrict.h`, included last in every file
+  rewritten in the C++ style. Other useful warnings (`conversion`, `sign-conversion`,
+  `shadow`, `pedantic`) still fire on the code written in C style and go into
+  `CppStrict.h` when the code is ready for them.
+
+## Reading a fault on the board
+
+A fault prints over SWO (Debug build):
+
+```
+### FAULT: BusFault ###
+PC: 0x... LR: 0x... xPSR: 0x... EXC_RETURN: 0x...
+CFSR: 0x... HFSR: 0x...
+BFAR: 0x...
+```
+
+- `PC` is the instruction that faulted: find it in `Mario.list` or with `arm-none-eabi-addr2line -e Mario.elf <PC>`.
+- `CFSR` says why (bit meanings in PM0214, System control block: CFSR, HFSR, MMFAR, BFAR).
+- `MMFAR` / `BFAR` are printed only when valid: the data address that caused the fault.
+- The same values stay in `s_faultInfo` in RAM, readable with a debugger also in Release.
+- With a debugger attached the core stops on a breakpoint, without one it loops.
+
+## Standard library cheat sheet
+
+The defence catches the heap, exceptions and `abort`. It does not see code size,
+RAM use or a function that links but does nothing useful on this board.
+
+| Group | Headers | Why |
+|---|---|---|
+| Free to use | `<array>`, `<span>`, `<optional>`, `<expected>`, `<variant>`, `<type_traits>`, `<concepts>`, `<utility>`, `<cstdint>`, `<limits>`, `<bit>`, `<string_view>`, `<algorithm>`, `<numeric>` | header-only, no heap, cost like hand-written code |
+| Check the cost on first use | `<ranges>` views, `<chrono>`, `<atomic>` | work, but can surprise (see below) |
+| Not used | `vector`, `string`, `map`, `list`, `unordered_*`, `std::function`, `<iostream>`, `<format>`, `<regex>`, `<thread>`, smart pointers | heap (the linker stops them anyway) or a lot of Flash |
+
+Anything goes inside `consteval` code: it runs in the compiler, nothing reaches the MCU.
+Instead of `std::function` use a function pointer or a template parameter.
+
+Risks of the "check the cost" group:
+
+- `<ranges>`: each view is a few layers of templates. At `-O2` they melt into a plain
+  loop, at `-O0` every layer is a function call, so Debug gets bigger and slower and
+  may hit the stack frame limit. A view only points at data: a view of a temporary
+  dangles.
+- `<chrono>`: the standard clocks have no time source here.
+  `std::chrono::steady_clock::now()` would link against a stub that always fails,
+  so the symbol check rejects it (`15_chrono_clock`). Use a clock built on SysTick
+  and chrono types only as units. `std::chrono::milliseconds`
+  stores an `int64_t` (64-bit math is a library call on M4), prefer
+  `duration<uint32_t, std::milli>`. `duration<double>` means software `double` math.
+- `<atomic>`: one operation is atomic, a sequence of them is not (use a critical section).
+  It does not synchronize with DMA. Types bigger than 4 bytes fail to link
+  (`14_atomic64`). The default `seq_cst` order adds `DMB` barriers: a few cycles.
 
 ## Polymorphism on this MCU
 

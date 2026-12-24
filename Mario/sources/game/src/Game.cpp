@@ -27,6 +27,7 @@
 #include "Physics.h"
 #include "printf_logger.h"
 #include "Renderer.h"
+#include "StackMonitor.h"
 #include "BatteryControl.h"
 
 
@@ -362,6 +363,8 @@ void GAME_Update(void)
 			s->printStatsTimer = GetTimestamp();
 			uint32_t uptimeMS = GetUptimeMS();
 
+			uint32_t stackMaxUsage = StackMonitor::MaxUsage();
+
 			if (false) // Human readable mode
 			{
 				printf_str("=======================================================\n");
@@ -378,6 +381,8 @@ void GAME_Update(void)
 				}
 				printf_c('\n');
 
+				printf_v("Stack max usage: %d B\n", stackMaxUsage);
+
 				printf_v("Battery: mVBat: %d\n", mVBat);
 
 				const ObjectsManager_t* mgr = &ctx->objectsManager;
@@ -386,11 +391,12 @@ void GAME_Update(void)
 			}
 			else // CSV mode
 			{
-				printf_v("%d\t%d\t%d\t%d\t%d\t\n",
+				printf_v("%d\t%d\t%d\t%d\t%d\t%d\t\n",
 					uptimeMS,
 					s->frameCounter,
 					s->maxFrameTime,
 					s->maxTimeSum,
+					stackMaxUsage,
 					mVBat);
 			}
 			
