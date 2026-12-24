@@ -5,6 +5,8 @@
  *      Author: tomasz
  */
 
+#include "GraphicsAssets.h"
+
 #include "Game_Types.h"
 
 
@@ -123,39 +125,27 @@ static const uint16_t mario_small_jump_16x16_dma[256] = {
 };
 
 static const BaseAsset_t MARIO_SMALL_STANDSTILL_ASSET = {
-		.sprite.bitmap = mario_small_standstill_16x16_dma,
-		.sprite.size.x = 16,
-		.sprite.size.y = 16,
+		.sprite = { .bitmap = mario_small_standstill_16x16_dma, .size = { .x = 16, .y = 16 } },
 };
 
 static const BaseAsset_t MARIO_SMALL_RUN_1_ASSET = {
-		.sprite.bitmap = mario_small_run_1_16x16_dma,
-		.sprite.size.x = 16,
-		.sprite.size.y = 16,
+		.sprite = { .bitmap = mario_small_run_1_16x16_dma, .size = { .x = 16, .y = 16 } },
 };
 
 static const BaseAsset_t MARIO_SMALL_RUN_2_ASSET = {
-		.sprite.bitmap = mario_small_run_2_16x16_dma,
-		.sprite.size.x = 16,
-		.sprite.size.y = 16,
+		.sprite = { .bitmap = mario_small_run_2_16x16_dma, .size = { .x = 16, .y = 16 } },
 };
 
 static const BaseAsset_t MARIO_SMALL_RUN_3_ASSET = {
-		.sprite.bitmap = mario_small_run_3_16x16_dma,
-		.sprite.size.x = 16,
-		.sprite.size.y = 16,
+		.sprite = { .bitmap = mario_small_run_3_16x16_dma, .size = { .x = 16, .y = 16 } },
 };
 
 static const BaseAsset_t MARIO_SMALL_DECELERATE_ASSET = {
-		.sprite.bitmap = mario_small_decelerate_16x16_dma,
-		.sprite.size.x = 16,
-		.sprite.size.y = 16,
+		.sprite = { .bitmap = mario_small_decelerate_16x16_dma, .size = { .x = 16, .y = 16 } },
 };
 
 static const BaseAsset_t MARIO_SMALL_JUMP_ASSET = {
-		.sprite.bitmap = mario_small_jump_16x16_dma,
-		.sprite.size.x = 16,
-		.sprite.size.y = 16,
+		.sprite = { .bitmap = mario_small_jump_16x16_dma, .size = { .x = 16, .y = 16 } },
 };
 
 static const BaseAnimationAsset_t MARIO_SMALL_BASE_ASSETS[] = {
@@ -171,10 +161,7 @@ const AnimableAsset_t MARIO_SMALL_ANIMABLE_ASSET = {
 		.id = PLAYER_MARIO_ID,
 		.baseAssetsCount = sizeof(MARIO_SMALL_BASE_ASSETS)/sizeof(MARIO_SMALL_BASE_ASSETS[0]),
 		.baseAssets = MARIO_SMALL_BASE_ASSETS,
-		.BBox.p1.x = 0,
-		.BBox.p1.y = 0,
-		.BBox.p2.x = 16,
-		.BBox.p2.y = 16,
+		.BBox = { .p1 = { .x = 0, .y = 0 }, .p2 = { .x = 16, .y = 16 } },
 };
 
 
@@ -199,9 +186,7 @@ static const uint16_t floor_16x16_dma[256] = {
 
 const BackgroundAsset_t FLOOR_ASSET = {
 		.id = BG_REP_FLOOR_ID,
-		.baseAsset.sprite.bitmap = floor_16x16_dma,
-		.baseAsset.sprite.size.x = 16,
-		.baseAsset.sprite.size.y = 16,
+		.baseAsset = { .sprite = { .bitmap = floor_16x16_dma, .size = { .x = 16, .y = 16 } } },
 };
 
 
@@ -242,9 +227,7 @@ static const uint16_t jedynka_32x32_dma[32*32] = {
 
 const BackgroundAsset_t JEDYNKA_ASSET = {
 		.id = BG_JEDYNKA_OBJECT_ID,
-		.baseAsset.sprite.bitmap = jedynka_32x32_dma,
-		.baseAsset.sprite.size.x = 32,
-		.baseAsset.sprite.size.y = 32,
+		.baseAsset = { .sprite = { .bitmap = jedynka_32x32_dma, .size = { .x = 32, .y = 32 } } },
 };
 
 
@@ -285,9 +268,7 @@ static const uint16_t dwojka_32x32_dma[32*32] = {
 
 const BackgroundAsset_t DWOJKA_ASSET = {
 		.id = BG_DWOJKA_OBJECT_ID,
-		.baseAsset.sprite.bitmap = dwojka_32x32_dma,
-		.baseAsset.sprite.size.x = 32,
-		.baseAsset.sprite.size.y = 32,
+		.baseAsset = { .sprite = { .bitmap = dwojka_32x32_dma, .size = { .x = 32, .y = 32 } } },
 };
 
 static const uint16_t chmurka_32x32_dma[32*32] = {
@@ -327,9 +308,7 @@ static const uint16_t chmurka_32x32_dma[32*32] = {
 
 const BackgroundAsset_t CHMURKA_ASSET = {
 		.id = BG_CHMURKA_OBJECT_ID,
-		.baseAsset.sprite.bitmap = chmurka_32x32_dma,
-		.baseAsset.sprite.size.x = 32,
-		.baseAsset.sprite.size.y = 32,
+		.baseAsset = { .sprite = { .bitmap = chmurka_32x32_dma, .size = { .x = 32, .y = 32 } } },
 };
 
 static const uint16_t krzak_32x16_dma[32*16] = {
@@ -353,9 +332,7 @@ static const uint16_t krzak_32x16_dma[32*16] = {
 
 const BackgroundAsset_t KRZAK_ASSET = {
 		.id = BG_KRZAK_OBJECT_ID,
-		.baseAsset.sprite.bitmap = krzak_32x16_dma,
-		.baseAsset.sprite.size.x = 32,
-		.baseAsset.sprite.size.y = 16,
+		.baseAsset = { .sprite = { .bitmap = krzak_32x16_dma, .size = { .x = 32, .y = 16 } } },
 };
 
 
@@ -380,13 +357,8 @@ static const uint16_t goomba_16x16_dma[256] = {
 
 const SimpleAsset_t GOOMBA_ASSET = {
 		.id = ENEMY_GOOMBA_ID,
-		.baseAsset.sprite.bitmap = goomba_16x16_dma,
-		.baseAsset.sprite.size.x = 16,
-		.baseAsset.sprite.size.y = 16,
-		.BBox.p1.x = 0,
-		.BBox.p1.y = 0,
-		.BBox.p2.x = 16,
-		.BBox.p2.y = 16,
+		.baseAsset = { .sprite = { .bitmap = goomba_16x16_dma, .size = { .x = 16, .y = 16 } } },
+		.BBox = { .p1 = { .x = 0, .y = 0 }, .p2 = { .x = 16, .y = 16 } },
 };
 
 
@@ -499,27 +471,19 @@ static const uint16_t koopa_shell_2_16x16_dma[256] = {
 };
 
 static const BaseAsset_t KOOPA_WALK_1_ASSET = {
-		.sprite.bitmap = koopa_walk_1_16x32_dma,
-		.sprite.size.x = 16,
-		.sprite.size.y = 32,
+		.sprite = { .bitmap = koopa_walk_1_16x32_dma, .size = { .x = 16, .y = 32 } },
 };
 
 static const BaseAsset_t KOOPA_WALK_2_ASSET = {
-		.sprite.bitmap = koopa_walk_2_16x32_dma,
-		.sprite.size.x = 16,
-		.sprite.size.y = 32,
+		.sprite = { .bitmap = koopa_walk_2_16x32_dma, .size = { .x = 16, .y = 32 } },
 };
 
 static const BaseAsset_t KOOPA_SHELL_1_ASSET = {
-		.sprite.bitmap = koopa_shell_1_16x16_dma,
-		.sprite.size.x = 16,
-		.sprite.size.y = 16,
+		.sprite = { .bitmap = koopa_shell_1_16x16_dma, .size = { .x = 16, .y = 16 } },
 };
 
 static const BaseAsset_t KOOPA_SHELL_2_ASSET = {
-		.sprite.bitmap = koopa_shell_2_16x16_dma,
-		.sprite.size.x = 16,
-		.sprite.size.y = 16,
+		.sprite = { .bitmap = koopa_shell_2_16x16_dma, .size = { .x = 16, .y = 16 } },
 };
 
 
@@ -534,10 +498,7 @@ const AnimableAsset_t KOOPA_ANIMABLE_ASSET = {
 		.id = ENEMY_KOOPA_ID,
 		.baseAssetsCount = sizeof(KOOPA_BASE_ASSETS)/sizeof(KOOPA_BASE_ASSETS[0]),
 		.baseAssets = KOOPA_BASE_ASSETS,
-		.BBox.p1.x = 0,
-		.BBox.p1.y = 0,
-		.BBox.p2.x = 16,
-		.BBox.p2.y = 16,
+		.BBox = { .p1 = { .x = 0, .y = 0 }, .p2 = { .x = 16, .y = 16 } },
 };
 
 
@@ -562,13 +523,8 @@ static const uint16_t bricks_16x16_dma[256] = {
 
 const SimpleAsset_t BRICKS_ASSET = {
 		.id = FG_BRICKS_OBJECT_ID,
-		.baseAsset.sprite.bitmap = bricks_16x16_dma,
-		.baseAsset.sprite.size.x = 16,
-		.baseAsset.sprite.size.y = 16,
-		.BBox.p1.x = 0,
-		.BBox.p1.y = 0,
-		.BBox.p2.x = 16,
-		.BBox.p2.y = 16,
+		.baseAsset = { .sprite = { .bitmap = bricks_16x16_dma, .size = { .x = 16, .y = 16 } } },
+		.BBox = { .p1 = { .x = 0, .y = 0 }, .p2 = { .x = 16, .y = 16 } },
 };
 
 static const MovementFrameY_t BRICKS_MOVEMENT_BASE_ASSET[] = {
@@ -623,15 +579,11 @@ static const uint16_t block_questionmark_2_16x16_dma[256] = {
 };
 
 static const BaseAsset_t BLOCK_QMARK_1_ASSET = {
-		.sprite.bitmap = block_questionmark_1_16x16_dma,
-		.sprite.size.x = 16,
-		.sprite.size.y = 16,
+		.sprite = { .bitmap = block_questionmark_1_16x16_dma, .size = { .x = 16, .y = 16 } },
 };
 
 static const BaseAsset_t BLOCK_QMARK_2_ASSET = {
-		.sprite.bitmap = block_questionmark_2_16x16_dma,
-		.sprite.size.x = 16,
-		.sprite.size.y = 16,
+		.sprite = { .bitmap = block_questionmark_2_16x16_dma, .size = { .x = 16, .y = 16 } },
 };
 
 static const BaseAnimationAsset_t BLOCK_QMARK_BASE_ASSETS[] = {
@@ -643,10 +595,7 @@ const AnimableAsset_t BLOCK_QMARK_ANIMABLE_ASSET = {
 		.id = FG_BLOCK_QMARK_OBJECT_ID,
 		.baseAssetsCount = sizeof(BLOCK_QMARK_BASE_ASSETS)/sizeof(BLOCK_QMARK_BASE_ASSETS[0]),
 		.baseAssets = BLOCK_QMARK_BASE_ASSETS,
-		.BBox.p1.x = 0,
-		.BBox.p1.y = 0,
-		.BBox.p2.x = 16,
-		.BBox.p2.y = 16,
+		.BBox = { .p1 = { .x = 0, .y = 0 }, .p2 = { .x = 16, .y = 16 } },
 };
 
 static const MovementFrameY_t BLOCK_QMARK_MOVEMENT_BASE_ASSET[] = {
@@ -683,13 +632,8 @@ static const uint16_t rura_dol_32x16_dma[32*16] = {
 
 const SimpleAsset_t RURA_DOL_ASSET = {
 		.id = FG_RURA_DOL_OBJECT_ID,
-		.baseAsset.sprite.bitmap = rura_dol_32x16_dma,
-		.baseAsset.sprite.size.x = 32,
-		.baseAsset.sprite.size.y = 16,
-		.BBox.p1.x = 0,
-		.BBox.p1.y = 0,
-		.BBox.p2.x = 32,
-		.BBox.p2.y = 16,
+		.baseAsset = { .sprite = { .bitmap = rura_dol_32x16_dma, .size = { .x = 32, .y = 16 } } },
+		.BBox = { .p1 = { .x = 0, .y = 0 }, .p2 = { .x = 32, .y = 16 } },
 };
 
 
@@ -714,13 +658,8 @@ static const uint16_t rura_gora_32x16_dma[32*16] = {
 
 const SimpleAsset_t RURA_GORA_ASSET = {
 		.id = FG_RURA_GORA_OBJECT_ID,
-		.baseAsset.sprite.bitmap = rura_gora_32x16_dma,
-		.baseAsset.sprite.size.x = 32,
-		.baseAsset.sprite.size.y = 16,
-		.BBox.p1.x = 0,
-		.BBox.p1.y = 0,
-		.BBox.p2.x = 32,
-		.BBox.p2.y = 16,
+		.baseAsset = { .sprite = { .bitmap = rura_gora_32x16_dma, .size = { .x = 32, .y = 16 } } },
+		.BBox = { .p1 = { .x = 0, .y = 0 }, .p2 = { .x = 32, .y = 16 } },
 };
 
 
@@ -745,13 +684,8 @@ static const uint16_t pyramid_block_16x16_dma[16*16] = {
 
 const SimpleAsset_t PYRAMID_BLOCK_ASSET = {
 		.id = FG_PYRAMID_BLOCK_OBJECT_ID,
-		.baseAsset.sprite.bitmap = pyramid_block_16x16_dma,
-		.baseAsset.sprite.size.x = 16,
-		.baseAsset.sprite.size.y = 16,
-		.BBox.p1.x = 0,
-		.BBox.p1.y = 0,
-		.BBox.p2.x = 16,
-		.BBox.p2.y = 16,
+		.baseAsset = { .sprite = { .bitmap = pyramid_block_16x16_dma, .size = { .x = 16, .y = 16 } } },
+		.BBox = { .p1 = { .x = 0, .y = 0 }, .p2 = { .x = 16, .y = 16 } },
 };
 
 static const uint16_t reward_coin_1_16x8_dma[16*8] = {
@@ -831,27 +765,19 @@ static const uint16_t reward_coin_4_16x8_dma[16*8] = {
 };
 
 static const BaseAsset_t REWARD_COIN_ASSET_1 = {
-		.sprite.bitmap = reward_coin_1_16x8_dma,
-		.sprite.size.x = 8,
-		.sprite.size.y = 16,
+		.sprite = { .bitmap = reward_coin_1_16x8_dma, .size = { .x = 8, .y = 16 } },
 };
 
 static const BaseAsset_t REWARD_COIN_ASSET_2 = {
-		.sprite.bitmap = reward_coin_2_16x8_dma,
-		.sprite.size.x = 8,
-		.sprite.size.y = 16,
+		.sprite = { .bitmap = reward_coin_2_16x8_dma, .size = { .x = 8, .y = 16 } },
 };
 
 static const BaseAsset_t REWARD_COIN_ASSET_3 = {
-		.sprite.bitmap = reward_coin_3_16x8_dma,
-		.sprite.size.x = 8,
-		.sprite.size.y = 16,
+		.sprite = { .bitmap = reward_coin_3_16x8_dma, .size = { .x = 8, .y = 16 } },
 };
 
 static const BaseAsset_t REWARD_COIN_ASSET_4 = {
-		.sprite.bitmap = reward_coin_4_16x8_dma,
-		.sprite.size.x = 8,
-		.sprite.size.y = 16,
+		.sprite = { .bitmap = reward_coin_4_16x8_dma, .size = { .x = 8, .y = 16 } },
 };
 
 static const BaseAnimationAsset_t REWARD_COIN_BASE_ASSET[] = {
@@ -865,10 +791,7 @@ const AnimableAsset_t REWARD_COIN_ANIMABLE_ASSET = {
 		.id = FG_REWARD_COIN_OBJECT_ID,
 		.baseAssetsCount = sizeof(REWARD_COIN_BASE_ASSET)/sizeof(REWARD_COIN_BASE_ASSET[0]),
 		.baseAssets = REWARD_COIN_BASE_ASSET,
-		.BBox.p1.x = 0,
-		.BBox.p1.y = 0,
-		.BBox.p2.x = 8,
-		.BBox.p2.y = 16,
+		.BBox = { .p1 = { .x = 0, .y = 0 }, .p2 = { .x = 8, .y = 16 } },
 };
 
 static const MovementFrameY_t REWARD_COIN_MOVEMENT_BASE_ASSET[] = {
@@ -909,13 +832,8 @@ static const uint16_t reward_level_up_mushroom_16x16_dma[16*16] = {
 
 const SimpleAsset_t REWARD_LEVEL_UP_MUSHROOM_ASSET = {
 		.id = FG_REWARD_LEVEL_UP_MUSHROOM_OBJECT_ID,
-		.baseAsset.sprite.bitmap = reward_level_up_mushroom_16x16_dma,
-		.baseAsset.sprite.size.x = 16,
-		.baseAsset.sprite.size.y = 16,
-		.BBox.p1.x = 0,
-		.BBox.p1.y = 0,
-		.BBox.p2.x = 16,
-		.BBox.p2.y = 16,
+		.baseAsset = { .sprite = { .bitmap = reward_level_up_mushroom_16x16_dma, .size = { .x = 16, .y = 16 } } },
+		.BBox = { .p1 = { .x = 0, .y = 0 }, .p2 = { .x = 16, .y = 16 } },
 };
 
 static const MovementFrameY_t REWARD_LEVEL_UP_MUSHROOM_MOVEMENT_BASE_ASSET[] = {
@@ -1025,35 +943,25 @@ static const uint16_t hill_4_16x16_dma[16*16] = {
 
 const BackgroundAsset_t HILL_0_ASSET = {
 		.id = BG_HILL_0_OBJECT_ID,
-		.baseAsset.sprite.bitmap = hill_0_16x16_dma,
-		.baseAsset.sprite.size.x = 16,
-		.baseAsset.sprite.size.y = 16,
+		.baseAsset = { .sprite = { .bitmap = hill_0_16x16_dma, .size = { .x = 16, .y = 16 } } },
 };
 
 const BackgroundAsset_t HILL_1_ASSET = {
 		.id = BG_HILL_1_OBJECT_ID,
-		.baseAsset.sprite.bitmap = hill_1_16x16_dma,
-		.baseAsset.sprite.size.x = 16,
-		.baseAsset.sprite.size.y = 16,
+		.baseAsset = { .sprite = { .bitmap = hill_1_16x16_dma, .size = { .x = 16, .y = 16 } } },
 };
 
 const BackgroundAsset_t HILL_2_ASSET = {
 		.id = BG_HILL_2_OBJECT_ID,
-		.baseAsset.sprite.bitmap = hill_2_16x16_dma,
-		.baseAsset.sprite.size.x = 16,
-		.baseAsset.sprite.size.y = 16,
+		.baseAsset = { .sprite = { .bitmap = hill_2_16x16_dma, .size = { .x = 16, .y = 16 } } },
 };
 
 const BackgroundAsset_t HILL_3_ASSET = {
 		.id = BG_HILL_3_OBJECT_ID,
-		.baseAsset.sprite.bitmap = hill_3_16x16_dma,
-		.baseAsset.sprite.size.x = 16,
-		.baseAsset.sprite.size.y = 16,
+		.baseAsset = { .sprite = { .bitmap = hill_3_16x16_dma, .size = { .x = 16, .y = 16 } } },
 };
 
 const BackgroundAsset_t HILL_4_ASSET = {
 		.id = BG_HILL_4_OBJECT_ID,
-		.baseAsset.sprite.bitmap = hill_4_16x16_dma,
-		.baseAsset.sprite.size.x = 16,
-		.baseAsset.sprite.size.y = 16,
+		.baseAsset = { .sprite = { .bitmap = hill_4_16x16_dma, .size = { .x = 16, .y = 16 } } },
 };

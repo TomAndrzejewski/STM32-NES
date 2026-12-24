@@ -39,7 +39,7 @@ static void PLAYER_ClearFlags(PlayerState_t* player);
 static void GAME_CalcDirtyRect(const Point_t* prevPos, const Point_t* prevSize, const Point_t* currPos, const Point_t* currSize, Rect_t* dirtyRect);
 
 
-static GameContext_t s_gameCtx = {0};
+static GameContext_t s_gameCtx = {};
 
 
 //----------------
@@ -507,7 +507,7 @@ static bool ENEMIES_CalcIsOnScreen(const EnemyState_t* enemy, const Rect_t* scre
 	enemyRect.p2.x = enemy->currMapPos.x + enemy->asset.baseAsset.sprite.size.x;
 	enemyRect.p2.y = enemy->currMapPos.y + enemy->asset.baseAsset.sprite.size.y;
 
-	Rect_t commonRect = {0};
+	Rect_t commonRect = {};
 	RECT_GetIntersection(&enemyRect, screenRect, &commonRect);
 
 	if (RECT_IsIntersection(&commonRect)) {

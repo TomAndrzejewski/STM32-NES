@@ -78,9 +78,9 @@ int16_t get_sine_p360(float phase)
 static int16_t s_soundBuffer[SOUND_BUFFER_SIZE];
 static int s_soundBufferHalf = SOUND_BUFFER_FIRST_HALF;
 
-static SoundNote_t s_currNote = {0};
+static SoundNote_t s_currNote = {};
 
-static SquareWaveOscillator_t s_squareOsc = {0};
+static SquareWaveOscillator_t s_squareOsc = {};
 
 // Volume buttons are wired to GPIOB inputs and read as low when pressed
 #define SOUND_MUTE_BUTTON_PIN			(GPIO_IDR_ID1)
@@ -118,7 +118,7 @@ void I2S_Stop(void)
 	GPIOB->BSRR = GPIO_BSRR_BR7;
 }
 
-void DMA1_Stream7_IRQHandler(void)
+extern "C" void DMA1_Stream7_IRQHandler(void)
 {
 	SOUND_Irq();
 }

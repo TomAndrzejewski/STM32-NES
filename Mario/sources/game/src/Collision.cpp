@@ -83,14 +83,14 @@ static void COLLISION_Calculate(CollisionState_t* coll, const GameContext_t* ctx
 	floorRect.p2.y = ctx->map.floorYLevel;
 
 	// Player bumps floor
-	Rect_t bumpRect = {0};
+	Rect_t bumpRect = {};
 	RECT_GetIntersection(&playerRect, &floorRect, &bumpRect);
 
 	if (RECT_IsIntersection(&bumpRect)) {
 		if (coll->size < COLLISIONS_SIZE) {
 			coll->bumps[coll->size].bumpID = PLAYER_BUMP_FLOOR;
 			coll->bumps[coll->size].actor1 = (GameObjectRef_t){ ctx->player.id, 0 };
-			coll->bumps[coll->size].actor2 = (GameObjectRef_t){ 0, 0 };
+			coll->bumps[coll->size].actor2 = (GameObjectRef_t){};
 			coll->bumps[coll->size].bumpRect = bumpRect;
 			coll->size++;
 		}
@@ -112,7 +112,7 @@ static void COLLISION_Calculate(CollisionState_t* coll, const GameContext_t* ctx
 		objRect.p2.x = fgObject->currMapPos.x + fgObject->asset.BBox.p2.x;
 		objRect.p2.y = fgObject->currMapPos.y + fgObject->asset.BBox.p2.y;
 
-		Rect_t bumpRect = {0};
+		Rect_t bumpRect = {};
 		RECT_GetIntersection(&playerRect, &objRect, &bumpRect);
 
 		if (RECT_IsIntersection(&bumpRect)) {
@@ -150,7 +150,7 @@ static void COLLISION_Calculate(CollisionState_t* coll, const GameContext_t* ctx
 		enemyRect.p2.x = enemy->currMapPos.x + enemy->asset.BBox.p2.x;
 		enemyRect.p2.y = enemy->currMapPos.y + enemy->asset.BBox.p2.y;
 
-		Rect_t bumpRect = {0};
+		Rect_t bumpRect = {};
 		RECT_GetIntersection(&playerRectAgainstEnemy, &enemyRect, &bumpRect);
 
 		if (RECT_IsIntersection(&bumpRect)) {
@@ -197,14 +197,14 @@ static void COLLISION_Calculate(CollisionState_t* coll, const GameContext_t* ctx
 		objRect.p2.y = fgObject->currMapPos.y + fgObject->asset.BBox.p2.y;
 
 		// Foreground object bumps floor
-		Rect_t bumpRect = {0};
+		Rect_t bumpRect = {};
 		RECT_GetIntersection(&objRect, &floorRect, &bumpRect);
 
 		if (RECT_IsIntersection(&bumpRect)) {
 			if (coll->size < COLLISIONS_SIZE) {
 				coll->bumps[coll->size].bumpID = FG_OBJECT_BUMP_FLOOR;
 				coll->bumps[coll->size].actor1 = (GameObjectRef_t){ fgObject->id, indexLUT };
-				coll->bumps[coll->size].actor2 = (GameObjectRef_t){ 0, 0 };
+				coll->bumps[coll->size].actor2 = (GameObjectRef_t){};
 				coll->bumps[coll->size].bumpRect = bumpRect;
 				coll->size++;
 			}
@@ -239,7 +239,7 @@ static void COLLISION_Calculate(CollisionState_t* coll, const GameContext_t* ctx
 			objRect2.p2.x = fgObject2->currMapPos.x + fgObject2->asset.BBox.p2.x;
 			objRect2.p2.y = fgObject2->currMapPos.y + fgObject2->asset.BBox.p2.y;
 
-			Rect_t bumpRect = {0};
+			Rect_t bumpRect = {};
 			RECT_GetIntersection(&objRect, &objRect2, &bumpRect);
 
 			if (RECT_IsIntersection(&bumpRect)) {
@@ -271,14 +271,14 @@ static void COLLISION_Calculate(CollisionState_t* coll, const GameContext_t* ctx
 		objRect.p2.y = enemy->currMapPos.y + enemy->asset.BBox.p2.y;
 
 		// Enemy bumps floor
-		Rect_t bumpRect = {0};
+		Rect_t bumpRect = {};
 		RECT_GetIntersection(&objRect, &floorRect, &bumpRect);
 
 		if (RECT_IsIntersection(&bumpRect)) {
 			if (coll->size < COLLISIONS_SIZE) {
 				coll->bumps[coll->size].bumpID = ENEMY_BUMP_FLOOR;
 				coll->bumps[coll->size].actor1 = (GameObjectRef_t){ enemy->id, indexLUT };
-				coll->bumps[coll->size].actor2 = (GameObjectRef_t){ 0, 0 };
+				coll->bumps[coll->size].actor2 = (GameObjectRef_t){};
 				coll->bumps[coll->size].bumpRect = bumpRect;
 				coll->size++;
 			}
@@ -306,7 +306,7 @@ static void COLLISION_Calculate(CollisionState_t* coll, const GameContext_t* ctx
 			objRect2.p2.x = fgObject->currMapPos.x + fgObject->asset.BBox.p2.x;
 			objRect2.p2.y = fgObject->currMapPos.y + fgObject->asset.BBox.p2.y;
 
-			Rect_t bumpRect = {0};
+			Rect_t bumpRect = {};
 			RECT_GetIntersection(&objRect, &objRect2, &bumpRect);
 
 			if (RECT_IsIntersection(&bumpRect)) {
@@ -656,7 +656,7 @@ static void COLLISION_Player_SolidFGObject_SideEffect(ForegroundObject_t* obj, P
 			if (obj->rewardCounter == 1 ||
 				((obj->assetFlags & BUMPABLE_MULTIPLE_TIMES) && obj->rewardCounter <= 10))
 			{
-				ObjectLevelInstance_t rewardToSpawn = {0};
+				ObjectLevelInstance_t rewardToSpawn = {};
 
 				uint32_t rewardType = obj->assetFlags & REWARD_BIT_MASK;
 				switch (rewardType)

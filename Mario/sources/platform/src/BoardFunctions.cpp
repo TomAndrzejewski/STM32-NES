@@ -75,9 +75,9 @@ uint32_t GetUptimeMS()
 	return s_uptimeMS;
 }
 
-void SysTick_Handler(void)
+extern "C" void SysTick_Handler(void)
 {
-	s_uptimeMS++;
+	s_uptimeMS = s_uptimeMS + 1;
 }
 
 __attribute__((optimize("-O3"), noinline))

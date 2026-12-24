@@ -203,7 +203,7 @@ void Delay_init()
 
 volatile bool startRender = false;
 
-void TIM1_UP_TIM10_IRQHandler(void)
+extern "C" void TIM1_UP_TIM10_IRQHandler(void)
 {
     if (TIM10->SR & TIM_SR_UIF_Msk)
     {
@@ -335,7 +335,7 @@ void BusFault_Init()
               SCB_SHCSR_MEMFAULTENA_Msk;
 }
 
-void BusFault_Handler(void)
+extern "C" void BusFault_Handler(void)
 {
     __BKPT(0);   // zatrzymaj debugger
     while (1);

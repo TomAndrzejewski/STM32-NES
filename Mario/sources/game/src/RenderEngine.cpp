@@ -171,7 +171,7 @@ void RE_FillSprite(const Sprite_t* sprite, const SpriteRender_t* renderContext)
 	spriteFBRect.p2.x = sprite->size.x;
 	spriteFBRect.p2.y = sprite->size.y;
 
-	Rect_t commonFBRect = {0};
+	Rect_t commonFBRect = {};
 	RECT_GetIntersection(&spriteFBRect, &fbRect, &commonFBRect);
 
 	if (RECT_IsIntersection(&commonFBRect))

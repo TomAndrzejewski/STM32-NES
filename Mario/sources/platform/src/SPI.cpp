@@ -153,7 +153,7 @@ void DMA2_SPI1_Send_NoBlock()
     DMA2_Stream3->CR |= DMA_SxCR_EN;
 }
 
-void DMA2_Stream3_IRQHandler(void)
+extern "C" void DMA2_Stream3_IRQHandler(void)
 {
     if (DMA2->LISR & DMA_LISR_TCIF3)
     {

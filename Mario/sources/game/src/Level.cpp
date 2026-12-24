@@ -15,10 +15,8 @@
 
 
 const Rect_t LevelBoundaries = {
-		.p1.x = 0,
-		.p1.y = 0,
-		.p2.x = 6400,
-		.p2.y = 240
+		.p1 = { .x = 0, .y = 0 },
+		.p2 = { .x = 6400, .y = 240 },
 };
 
 const ObjectLevelInstance_t Objects_level_1[] =
