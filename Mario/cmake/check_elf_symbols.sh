@@ -40,7 +40,7 @@ RULES=(
     '^(__aeabi_atexit|__cxa_atexit|atexit|__register_exitproc)$|global/static object with a destructor registered at exit: make it trivially destructible'
     '^__cxa_guard_(acquire|release|abort)$|thread-safe guard of a function-local static'
     '^_ZT[IS]|RTTI type info pulled in'
-    '^(_gettimeofday|_ZNSt6chrono3_V212(steady|system)_clock3nowEv)$|standard clock with no time source on this board (the stub always fails): use the SysTick based clock'
+    '^(_gettimeofday|_ZNSt6chrono3_V212(steady|system)_clock3nowEv)$|standard clock with no time source on this board (the stub always fails): build a clock on SysTick'
     "${HANDLER_REGEX}|${HANDLER_MESSAGE}"
 )
 

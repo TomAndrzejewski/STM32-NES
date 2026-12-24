@@ -2,8 +2,8 @@
 
 C++ can do things "behind your back": allocate on the heap, pull in exception
 machinery, run code before `main()`, rename functions. On a PC this costs a bit
-of performance. On an MCU with 128 KB RAM and a 1 KB stack it hangs the firmware,
-often long after the faulty line was written.
+of performance. On an MCU with 128 KB RAM, where the stack and the heap share the free
+RAM above `.bss`, it hangs the firmware, often long after the faulty line was written.
 
 The rules below make each of these problems **fail the build** instead of the MCU.
 
@@ -41,7 +41,7 @@ the defence, and what build output is expected.
 | Test | Defends against | Without the defence | Caught by |
 |---|---|---|---|
 | `00_allowed` | — | shows what is allowed: `constexpr`, `constinit`, `std::array`, templates, `std::expected` without `value()`, `extern "C"` handler | builds |
-| `01_heap_new` | heap via `new` | works until the 512 B heap runs out | linker |
+| `01_heap_new` | heap via `new` | the heap grows towards the stack until they collide | linker |
 | `02_heap_vector` | heap hidden in containers | `std::vector` fails only under load | linker |
 | `03_exceptions_throw` | `throw` | tens of KB of unwinder, heap allocation on throw | compiler |
 | `04_rtti` | `dynamic_cast` / `typeid` | type info of every polymorphic class in Flash | compiler |
@@ -51,7 +51,7 @@ the defence, and what build output is expected.
 | `08_static_destructor` | global destructors | registered at startup for an exit that never happens | symbol check |
 | `09_isr_mangled` | handler without `extern "C"` | vector table keeps `Default_Handler`, first interrupt hangs the MCU | symbol check (object files) |
 | `10_local_static` | thread-safe guards of local statics | lock taken on first call, deadlock when an interrupt races the main loop | compiler flag, builds |
-| `11_stack_copy` | big struct passed by value | copy overflows the 1 KB stack and corrupts RAM | compiler |
+| `11_stack_copy` | big struct passed by value | hidden copies make the stack grow into `.bss` and corrupt it | compiler |
 | `12_variant_visit` | false alarm on dead code at `-O0` | correct `std::visit` would fail the Debug build | builds (twin image) |
 | `13_virtual_interface` | virtual destructor needing the heap | any class with a virtual destructor fails to link | builds (runtime traps) |
 | `14_atomic64` | `std::atomic<uint64_t>` | M4 has no 64-bit atomic instructions | linker |
@@ -93,7 +93,7 @@ with the expected message. Logs of every test are in `build/<type>/defence_logs/
 
 ## Reading a fault on the board
 
-A fault prints over SWO (Debug build):
+A fault prints over SWO, in a Debug build with a debugger attached:
 
 ```
 ### FAULT: BusFault ###
@@ -105,7 +105,8 @@ BFAR: 0x...
 - `PC` is the instruction that faulted: find it in `Mario.list` or with `arm-none-eabi-addr2line -e Mario.elf <PC>`.
 - `CFSR` says why (bit meanings in PM0214, System control block: CFSR, HFSR, MMFAR, BFAR).
 - `MMFAR` / `BFAR` are printed only when valid: the data address that caused the fault.
-- The same values stay in `s_faultInfo` in RAM, readable with a debugger also in Release.
+- The same values stay in RAM in `(anonymous namespace)::info_` of `FaultHandler.cpp`,
+  readable with a debugger also in Release.
 - With a debugger attached the core stops on a breakpoint, without one it loops.
 
 ## Standard library cheat sheet
@@ -119,7 +120,9 @@ RAM use or a function that links but does nothing useful on this board.
 | Check the cost on first use | `<ranges>` views, `<chrono>`, `<atomic>` | work, but can surprise (see below) |
 | Not used | `vector`, `string`, `map`, `list`, `unordered_*`, `std::function`, `<iostream>`, `<format>`, `<regex>`, `<thread>`, smart pointers | heap (the linker stops them anyway) or a lot of Flash |
 
-Anything goes inside `consteval` code: it runs in the compiler, nothing reaches the MCU.
+Containers that use the heap are fine inside `consteval` code: it runs in the compiler,
+nothing reaches the MCU. `throw` and `dynamic_cast` still do not compile there. The same
+code in a `constexpr` function called at run time fails to link.
 Instead of `std::function` use a function pointer or a template parameter.
 
 Risks of the "check the cost" group:
@@ -130,8 +133,8 @@ Risks of the "check the cost" group:
   dangles.
 - `<chrono>`: the standard clocks have no time source here.
   `std::chrono::steady_clock::now()` would link against a stub that always fails,
-  so the symbol check rejects it (`15_chrono_clock`). Use a clock built on SysTick
-  and chrono types only as units. `std::chrono::milliseconds`
+  so the symbol check rejects it (`15_chrono_clock`). Build a clock on SysTick
+  and use chrono types only as units. `std::chrono::milliseconds`
   stores an `int64_t` (64-bit math is a library call on M4), prefer
   `duration<uint32_t, std::milli>`. `duration<double>` means software `double` math.
 - `<atomic>`: one operation is atomic, a sequence of them is not (use a critical section).

@@ -59,7 +59,7 @@ Gdy nie jesteś pewien, w jakim trybie jesteśmy, zapytaj, zamiast zgadywać.
 ## O projekcie
 
 - **MCU:** STM32F446RE (Cortex-M4F, 180 MHz (kod ustawia na 144MHz), 512 KB Flash, 128 KB RAM), płytka NUCLEO-F446RE.
-- **Język:** C++20 (nowy i przepisany kod) oraz C (kod jeszcze nieprzepisany). Drivery i warstwa sprzętowa
+- **Język:** C++23 (nowy i przepisany kod) oraz C (kod jeszcze nieprzepisany). Drivery i warstwa sprzętowa
   mogą zostać w C, jeśli przepisanie niewiele daje.
 - **Biblioteki:** CMSIS + **STM32 LL (bez HAL)**. Nie wprowadzaj HAL-a.
 - **Wyświetlacz:** LCD po SPI1, transfery przez DMA2, rendering przez „dirty rects” i przewijanie pionowe.
@@ -85,8 +85,8 @@ Gdy nie jesteś pewien, w jakim trybie jesteśmy, zapytaj, zamiast zgadywać.
 ### Budowanie (z katalogu `Mario/`)
 
 ```bash
-./ctarget.sh D R       # konfiguracja CMake (D = Debug, R = Release, drugi argument: B = build, C = clean, R = rebuild)
-./cbuild.sh D R        # budowanie  (D = Debug, R = Release, drugi argument: B = build, C = clean, R = rebuild)
+./ctarget.sh D B       # konfiguracja CMake: pierwszy argument D = Debug, R = Release; drugi B = konfiguruj, C = usuń katalog, R = usuń i konfiguruj od nowa
+./cbuild.sh D B        # budowanie: pierwszy argument D = Debug, R = Release; drugi B = build, C = clean, R = rebuild
 ```
 
 ---
@@ -98,31 +98,22 @@ Gdy nie jesteś pewien, w jakim trybie jesteśmy, zapytaj, zamiast zgadywać.
 - Handlery przerwań i inne symbole, których szuka startup lub linker, z linkowaniem C.
 - Gdzie się da, regułę pilnuje kompilator lub linker, a nie konwencja.
 - Po każdej nowej abstrakcji sprawdź jej koszt: Flash, RAM, stos, czas klatki.
-- Duże obiekty przekazuj przez referencję. Kopiowanie ma być świadomą decyzją.
+- Kopiowanie dużych obiektów ma być świadomą decyzją.
 
 ---
 
 ## Konwencje kodu
 
-Zasady komentarzy i obsługi błędów obowiązują w obu językach. Nazewnictwo i układ pliku poniżej dotyczą
-kodu w C, a sekcja „Konwencje C++” kodu przepisanego na C++. Nowe konwencje C++ dopisuj dopiero
+Lista poniżej, zasady komentarzy i obsługa błędów obowiązują w obu językach. Sekcja „Konwencje C”
+dotyczy kodu w C, a „Konwencje C++” kodu przepisanego na C++. Nowe konwencje C++ dopisuj dopiero
 po mojej decyzji, a do tego czasu pytaj.
 
-- Funkcje z prefiksem modułu wielkimi literami: `GAME_Update`, `PLAYER_GetDirtyRect`, `ENEMIES_UpdateFlags`.
-- Typy z sufiksem `_t` (`GameContext_t`, `Rect_t`), enumy z sufiksem `Enum` (`GameStateEnum`),
-  stałe i makra `WIELKIMI_LITERAMI`, wartości w nawiasach.
-- Struktury i enumy przez `typedef`, klamra w linii `typedef`, nazwa po spacji za klamrą zamykającą:
-  `typedef enum {` / `GAME_STATE_PLAYING,` / `} GameStateEnum;`.
-- Zmienne `static` (w pliku i w funkcji) z prefiksem `s_`, globalne z `g_`, lokalne i argumenty bez prefiksu.
-  Nie zaczynaj nazw od `_` (identyfikatory zarezerwowane w C).
-- Wyniki funkcje zwracają przez wskaźnik.
-- Stan gry przekazywany przez `GameContext_t* ctx`. Unikaj nowych zmiennych globalnych.
-- ID obiektów w zakresach z `Game_Types.h`.
-- **Bez dynamicznej alokacji** (`malloc`) w kodzie gry. Tablice o stałym rozmiarze z `Game_Defs.h`.
+- **Bez dynamicznej alokacji** w kodzie gry. Tablice o stałym rozmiarze.
 - `switch` po enumie: bez `default`, żeby kompilator (`-Werror=switch`) pilnował kompletności case'ów.
   `default` tylko wtedy, gdy celowo obsługujemy część wartości (niezalecane).
 - Pamiętaj o ograniczeniach RAM/Flash i o tym, że kod przerwań/DMA działa równolegle z pętlą gry
   (`volatile`, sekcje krytyczne).
+- Nie zaczynaj nazw od `_` (identyfikatory zarezerwowane), a w C++ nie używaj też `__` w żadnym miejscu nazwy.
 - Komentarze i nazwy w kodzie po angielsku.
 - Komentarze opisują ogólnie, **co robi** jedna lub kilka linijek kodu (zwłaszcza gdy pozornie niezwiązane
   operacje składają się na jedną funkcjonalność). Nie pisz komentarzy, które wymieniają inne funkcje z nazwy,
@@ -141,6 +132,18 @@ po mojej decyzji, a do tego czasu pytaj.
 - Kod błędu zwracaj tylko wtedy, gdy wołający może zrobić coś innego.
 - Argumenty sprawdzają funkcje publiczne modułu. Funkcje prywatne ufają wołającemu.
 
+### Konwencje C
+
+- Funkcje z prefiksem modułu wielkimi literami: `GAME_Update`, `PLAYER_GetDirtyRect`, `ENEMIES_UpdateFlags`.
+- Typy z sufiksem `_t` (`GameContext_t`, `Rect_t`), enumy z sufiksem `Enum` (`GameStateEnum`),
+  stałe i makra `WIELKIMI_LITERAMI`, wartości w nawiasach.
+- Struktury i enumy przez `typedef`, klamra w linii `typedef`, nazwa po spacji za klamrą zamykającą:
+  `typedef enum {` / `GAME_STATE_PLAYING,` / `} GameStateEnum;`.
+- Zmienne `static` (w pliku i w funkcji) z prefiksem `s_`, globalne z `g_`, lokalne i argumenty bez prefiksu.
+- Wyniki funkcje zwracają przez wskaźnik.
+- Stan gry przekazywany przez `GameContext_t* ctx`. Unikaj nowych zmiennych globalnych.
+- ID obiektów w zakresach z `Game_Types.h`. Rozmiary tablic z `Game_Defs.h`.
+
 ### Układ pliku `.c`
 
 Sekcje w tej kolejności, każda (poza include'ami) pod banerem
@@ -156,7 +159,7 @@ Sekcje w tej kolejności, każda (poza include'ami) pod banerem
 
 ### Konwencje C++
 
-Kod w C zachowuje konwencje powyżej. Typ zmienia nazwę, gdy jego moduł przechodzi na C++.
+Kod w C zachowuje konwencje C. Typ zmienia nazwę, gdy jego moduł przechodzi na C++.
 
 **Moduły**
 - Moduł bez stanu albo sprzęt w jednym egzemplarzu: `namespace` z wolnymi funkcjami;
@@ -170,7 +173,7 @@ Kod w C zachowuje konwencje powyżej. Typ zmienia nazwę, gdy jego moduł przech
 - `PascalCase`: `namespace`, typy, wartości `enum class`, funkcje. `camelCase`: zmienne lokalne i argumenty.
 - Stałe `constexpr` z prefiksem `k` (`kMaxSize`). `WIELKIE_LITERY` tylko dla makr.
 - Prywatny stan z sufiksem `_` (pola klas, zmienne w anonimowym `namespace`). `g_` dla zmiennych
-  globalnych, `s_` dla zmiennych `static` w funkcjach i statycznych pól klas.
+  globalnych, `s_` dla zmiennych `static` w funkcjach i statycznych pól klas, także prywatnych.
 - Typy bez sufiksów `_t` i `Enum`, nazwane po roli, bez powtarzania nazwy modułu (`Buzzer::Config`).
 - Skróty wielkimi literami (`LCD`); dwa skróty obok siebie można rozdzielić `_`.
 - Długość nazwy rośnie z zasięgiem: krótko w API z jasnym kontekstem, opisowo w logice.
@@ -179,21 +182,26 @@ Kod w C zachowuje konwencje powyżej. Typ zmienia nazwę, gdy jego moduł przech
 - Wynik zwracany przez wartość. Parametr wejściowo-wyjściowy tylko wtedy, gdy funkcja zmienia
   istniejący obiekt wołającego: jako wskaźnik, który nie może być pusty.
 - Wejście do 16 B przez wartość, większe przez `const T&`. Poza tym wskaźnik znaczy „może być pusty”,
-  referencja „zawsze istnieje”. Pola wskazujące na inne obiekty to wskaźniki.
+  referencja „zawsze istnieje”.
+- Pola wskazujące na inne obiekty to wskaźniki: pole, które zawsze wskazuje na obiekt, ma typ
+  `NotNull<T*>` (asercja przy tworzeniu), zwykłe `T*` tylko dla pola opcjonalnego.
 - `std::span` zamiast wskaźnika i rozmiaru.
 - Brak wyniku: `std::optional`, bez wartości specjalnych typu `-1`.
 - Błąd, na który wołający może zareagować: `std::expected` z jednym małym, wspólnym `enum class`
   błędów (podzielonym na warstwy, gdy urośnie), nigdy przez `.value()`. Typ błędu nie jest
   zagnieżdżony w szablonie klasy.
-- `[[nodiscard]]` na funkcjach zwracających `optional`, `expected` albo status.
+- `[[nodiscard]]` tylko tam, gdzie wynik niesie błąd (`expected`, status). Zignorowanie wyniku zwykłego
+  zapytania (także `optional`) to decyzja wołającego, nie błąd.
 
 **Język i biblioteka**
 - Makro tylko tam, gdzie język nie wystarcza; w pozostałych przypadkach `constexpr`, funkcje, szablony.
 - Flagi bitowe jako `enum class` ze wspólnymi operatorami `|`, `&`, `~`.
 - `if constexpr` wszędzie, gdzie obie gałęzie się kompilują; `#ifdef` tylko tam, gdzie nie.
 - Tylko nazwane rzutowania i `std::bit_cast`. `reinterpret_cast` tylko w warstwie sprzętowej, bez `const_cast`.
+  Rzutowanie w stylu C łapie kompilator, rzutowanie funkcyjne (`int(x)`) tylko review.
 - Biblioteka standardowa: wolno to, co przechodzi warstwę obronną; przy pierwszym użyciu nowego
-  nagłówka sprawdź koszt Flash/RAM. Bez `std::function` i strumieni. W kodzie `consteval` wolno wszystko.
+  nagłówka sprawdź koszt Flash/RAM. Bez `std::function` i strumieni.
+  W kodzie `consteval` wolno używać kontenerów ze sterty.
 
 **Błędy**
 - `static_assert` zawsze, gdy warunek jest znany w czasie kompilacji.

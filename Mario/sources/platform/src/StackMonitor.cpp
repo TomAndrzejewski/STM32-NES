@@ -9,8 +9,7 @@
 
 #include <cstdint>
 
-#include "stm32f446xx.h" // IWYU pragma: keep
-#include "core_cm4.h"
+#include "stm32f446xx.h"
 
 #include "CppStrict.h"
 

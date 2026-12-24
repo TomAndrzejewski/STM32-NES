@@ -1,5 +1,5 @@
 // DEFENCE: no hidden big copies on the stack
-// WITHOUT IT: passing a big struct by value copies it on a 1 KB stack, the overflow silently corrupts RAM below the stack
+// WITHOUT IT: passing a big struct by value copies it on the stack, a deep enough stack silently corrupts .bss below it
 // CAUGHT BY: compiler (stack frame limit of a single function)
 // EXPECT: stack usage is [0-9]+ bytes
 

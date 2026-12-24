@@ -11,7 +11,7 @@ set(MARIO_CHECK_SYMBOLS_SCRIPT
     ${CMAKE_SOURCE_DIR}/cmake/check_elf_symbols.sh
 )
 
-# Max stack frame of a single function, in bytes (whole MSP stack is 1 KB)
+# Max stack frame of a single function, in bytes
 set(MARIO_MAX_STACK_FRAME 512)
 
 # -----------------------------------------------------------------------------

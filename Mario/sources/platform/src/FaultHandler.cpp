@@ -10,7 +10,6 @@
 #include <cstdint>
 
 #include "stm32f446xx.h"
-#include "core_cm4.h"
 
 #include "printf_logger.h"
 #include "CppStrict.h"
@@ -50,13 +49,21 @@ struct Info {
 // Last fault, kept in RAM so a debugger attached later can still read it
 volatile Info info_;
 
+} // namespace
+
+
+//----------------
+// PRIVATE FUNCTION PROTOTYPES
+//----------------
+// Entered from the handler assembly by name, so it needs C linkage
+extern "C" [[noreturn]] void FAULT_Report(const ExceptionFrame* frame, std::uint32_t excReturn);
+
+namespace {
+
 const char* Name(std::uint32_t exceptionNumber);
 bool IsDebuggerAttached();
 
 } // namespace
-
-// Entered from the handler assembly by name, so it needs C linkage
-extern "C" [[noreturn]] void FAULT_Report(const ExceptionFrame* frame, std::uint32_t excReturn);
 
 
 //----------------

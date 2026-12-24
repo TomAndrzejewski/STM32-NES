@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 
-# Creates <Module>.h and <Module>.c skeletons following the file layout from CLAUDE.md.
+# Creates <Module>.h and <Module>.cpp skeletons of a C++ namespace module, following CLAUDE.md.
 # Usage: ./cmodule.sh <layer> <ModuleName> [-f]
 #   layer:      app | common | drivers | game | platform | thirdparty
-#   ModuleName: e.g. BatteryControl (file names and function prefix are derived from it)
+#   ModuleName: e.g. BatteryControl (file names and the namespace are derived from it)
 #   -f:         overwrite existing files
 
 LAYER="${1}"
@@ -23,17 +23,17 @@ if [ ! -d "${LAYER_DIR}" ]; then
     exit 1
 fi
 
-if ! [[ "${MODULE}" =~ ^[A-Za-z][A-Za-z0-9_]*$ ]]; then
-    echo "Invalid module name: ${MODULE} (letters, digits and _ only, must start with a letter)"
+if ! [[ "${MODULE}" =~ ^[A-Z][A-Za-z0-9_]*$ ]] || [[ "${MODULE}" == *__* ]]; then
+    echo "Invalid module name: ${MODULE} (PascalCase, must start with an uppercase letter, single _ only between acronyms)"
     exit 1
 fi
 
 H_FILE="${LAYER_DIR}/inc/${MODULE}.h"
-C_FILE="${LAYER_DIR}/src/${MODULE}.c"
+CPP_FILE="${LAYER_DIR}/src/${MODULE}.cpp"
 
 # Refuse to overwrite existing files unless forced
 if [ "${FORCE}" != "-f" ]; then
-    for f in "${H_FILE}" "${C_FILE}"; do
+    for f in "${H_FILE}" "${CPP_FILE}"; do
         if [ -e "${f}" ]; then
             echo "File exists: ${f} (use -f to overwrite)"
             exit 1
@@ -45,7 +45,6 @@ fi
 MONTHS=(sty lut mar kwi maj cze lip sie wrz paz lis gru)
 DATE="$(date +%-d) ${MONTHS[$(( $(date +%-m) - 1 ))]} $(date +%Y)"
 AUTHOR="${USER:-$(whoami)}"
-GUARD="SOURCES_INC_$(echo "${MODULE}" | tr '[:lower:]' '[:upper:]')_H_"
 
 mkdir -p "${LAYER_DIR}/inc" "${LAYER_DIR}/src"
 
@@ -57,17 +56,18 @@ cat > "${H_FILE}" << EOF
  *      Author: ${AUTHOR}
  */
 
-#ifndef ${GUARD}
-#define ${GUARD}
+#pragma once
+
+namespace ${MODULE} {
 
 
 
-#endif // ${GUARD}
+} // namespace ${MODULE}
 EOF
 
-cat > "${C_FILE}" << EOF
+cat > "${CPP_FILE}" << EOF
 /*
- * ${MODULE}.c
+ * ${MODULE}.cpp
  *
  *  Created on: ${DATE}
  *      Author: ${AUTHOR}
@@ -75,27 +75,23 @@ cat > "${C_FILE}" << EOF
 
 #include "${MODULE}.h"
 
-#include <stddef.h>
+#include "CppStrict.h"
 
 
 //----------------
-// PRIVATE MACROS
+// PRIVATE TYPES AND VARIABLES
 //----------------
+namespace {
 
-
-//----------------
-// PRIVATE TYPES
-//----------------
-
-
-//----------------
-// PRIVATE VARIABLES
-//----------------
+} // namespace
 
 
 //----------------
 // PRIVATE FUNCTION PROTOTYPES
 //----------------
+namespace {
+
+} // namespace
 
 
 //----------------
@@ -106,9 +102,11 @@ cat > "${C_FILE}" << EOF
 //----------------
 // PRIVATE FUNCTIONS
 //----------------
+namespace {
 
+} // namespace
 EOF
 
 echo "Created: ${H_FILE}"
-echo "Created: ${C_FILE}"
-echo "Re-run ./ctarget.sh so CMake picks up the new .c file."
+echo "Created: ${CPP_FILE}"
+echo "Re-run ./ctarget.sh so CMake picks up the new .cpp file."

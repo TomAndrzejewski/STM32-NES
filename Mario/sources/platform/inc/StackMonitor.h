@@ -15,6 +15,6 @@ namespace StackMonitor {
 void Init();
 
 // Deepest stack usage since start, in bytes
-[[nodiscard]] std::uint32_t MaxUsage();
+std::uint32_t MaxUsage();
 
 } // namespace StackMonitor
