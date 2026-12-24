@@ -2,11 +2,6 @@
 
 Stan projektu, który nie wynika z kodu ani z historii gita. Zamknięty punkt usuń, historię zapisuje git.
 
-## Do sprawdzenia na płytce
-
-- [ ] Monitor stosu: odczytać „Stack max usage” ze statystyk gry i porównać z wolnym RAM-em
-      (ok. 74 KB między `_end` a `_estack`).
-
 ## Otwarte decyzje
 
 - [ ] Usuwanie konstruktora kopiującego w dużych typach: A zawsze, B nigdy, C według znaczenia
