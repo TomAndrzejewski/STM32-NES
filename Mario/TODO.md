@@ -1,12 +1,9 @@
 # TODO
 
-Stan projektu, który nie wynika z kodu ani z historii gita. Aktualizuj przy zamykaniu punktów.
+Stan projektu, który nie wynika z kodu ani z historii gita. Zamknięty punkt usuń, historię zapisuje git.
 
 ## Do sprawdzenia na płytce
 
-- [ ] Raport faultu: tymczasowe `__builtin_trap();` zaraz po `printf_init()` w `main`.
-      Oczekiwane na SWO (Debug, z debuggerem): `### FAULT: UsageFault ###`, `CFSR: 0x00010000`
-      (UNDEFINSTR). Potem usunąć pułapkę.
 - [ ] Monitor stosu: odczytać „Stack max usage” ze statystyk gry i porównać z wolnym RAM-em
       (ok. 74 KB między `_end` a `_estack`).
 
