@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.20)
 
 project(Mario
-    LANGUAGES C ASM
+    LANGUAGES C CXX ASM
 )
 
 # -----------------------------------------------------------------------------
@@ -10,19 +10,22 @@ project(Mario
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-set(LINKER_SCRIPT
-    ${CMAKE_SOURCE_DIR}/sources/platform/src/STM32F446RETX_FLASH.ld
-)
+include(cmake/MarioTarget.cmake)
 
 # -----------------------------------------------------------------------------
 # Sources
 # -----------------------------------------------------------------------------
 
 file(GLOB MY_SOURCES    "sources/app/*.c"
+                        "sources/app/*.cpp"
                         "sources/game/src/*.c"
+                        "sources/game/src/*.cpp"
                         "sources/common/src/*.c"
+                        "sources/common/src/*.cpp"
                         "sources/drivers/src/*.c"
+                        "sources/drivers/src/*.cpp"
                         "sources/platform/src/*.c"
+                        "sources/platform/src/*.cpp"
                         "sources/thirdparty/src/*.c")
 
 list(APPEND MY_SOURCES
@@ -37,93 +40,7 @@ add_executable(${PROJECT_NAME}.elf
     ${MY_SOURCES}
 )
 
-# -----------------------------------------------------------------------------
-# MCU / compiler options
-# -----------------------------------------------------------------------------
-
-target_compile_options(${PROJECT_NAME}.elf PRIVATE
-
-    # MCU
-    -mcpu=cortex-m4
-    -mthumb
-
-    # FPU
-    -mfpu=fpv4-sp-d16
-    -mfloat-abi=hard
-
-    # C
-    $<$<COMPILE_LANGUAGE:C>:-std=gnu11>
-
-    # Warnings
-    -Wall
-    -Wextra
-    -Wdouble-promotion
-    -Wfloat-conversion
-    -Werror=override-init
-    -Werror=switch
-    #-Wshadow
-
-    # Debug / Release
-    $<$<CONFIG:Debug>:-O0 -g3>
-    $<$<CONFIG:Release>:-O2>
-)
-
-# -----------------------------------------------------------------------------
-# Preprocessor definitions
-# -----------------------------------------------------------------------------
-
-target_compile_definitions(${PROJECT_NAME}.elf PRIVATE
-
-    $<$<CONFIG:Debug>:DEBUG>
-)
-
-# -----------------------------------------------------------------------------
-# Include directories
-# -----------------------------------------------------------------------------
-
-# Your own headers
-target_include_directories(${PROJECT_NAME}.elf PRIVATE
-    ${CMAKE_SOURCE_DIR}/sources/app/inc
-    ${CMAKE_SOURCE_DIR}/sources/game/inc
-    ${CMAKE_SOURCE_DIR}/sources/common/inc
-    ${CMAKE_SOURCE_DIR}/sources/drivers/inc
-    ${CMAKE_SOURCE_DIR}/sources/platform/inc
-    ${CMAKE_SOURCE_DIR}/sources/thirdparty/inc
-)
-
-# External/system headers: CMSIS, STM32 device headers, LL.
-# Marked as SYSTEM so clangd/compiler treats them as system headers.
-target_include_directories(${PROJECT_NAME}.elf SYSTEM PRIVATE
-    ${CMAKE_SOURCE_DIR}/ThirdParty/CMSIS
-    ${CMAKE_SOURCE_DIR}/ThirdParty/Device
-    ${CMAKE_SOURCE_DIR}/ThirdParty/Device/LowLayer
-)
-
-# -----------------------------------------------------------------------------
-# Linker
-# -----------------------------------------------------------------------------
-
-target_link_options(${PROJECT_NAME}.elf PRIVATE
-
-    -mcpu=cortex-m4
-    -mthumb
-    -mfpu=fpv4-sp-d16
-    -mfloat-abi=hard
-
-    -T${LINKER_SCRIPT}
-
-    --specs=nano.specs
-    --specs=nosys.specs
-
-    -Wl,--gc-sections
-    -Wl,-Map=${CMAKE_BINARY_DIR}/${PROJECT_NAME}.map
-
-    -static
-    -Wl,--start-group
-    -lc
-    -lm
-    -Wl,--end-group
-)
+mario_configure_target(${PROJECT_NAME}.elf)
 
 # -----------------------------------------------------------------------------
 # Output files
@@ -149,3 +66,9 @@ add_custom_command(TARGET ${PROJECT_NAME}.elf POST_BUILD
 
     COMMENT "Generating HEX and assembly listing"
 )
+
+# -----------------------------------------------------------------------------
+# Defence tests (built only on demand, see defence/README.md)
+# -----------------------------------------------------------------------------
+
+add_subdirectory(defence EXCLUDE_FROM_ALL)

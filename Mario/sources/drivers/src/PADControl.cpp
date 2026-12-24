@@ -99,7 +99,7 @@ void PAD_TakeSnapshot(PadSnapshot_t* snapshot)
 //----------------
 // INTERRUPT HANDLERS
 //----------------
-void TIM1_TRG_COM_TIM11_IRQHandler(void)
+extern "C" void TIM1_TRG_COM_TIM11_IRQHandler(void)
 {
 	if (TIM11->SR & TIM_SR_UIF)
 	{

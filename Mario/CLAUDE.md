@@ -1,7 +1,8 @@
 # CLAUDE.md: STM32-NES (Mario)
 
-Ten projekt jest moim **projektem do nauki** programowania embedded w C.
-Celem jest działająca gra w stylu Super Mario Bros (min. poziomy 1-1 do 1-4).
+Ten projekt jest moim **projektem do nauki** programowania embedded, przepisywanym stopniowo z C na C++.
+Celem jest działająca gra w stylu Super Mario Bros (min. poziomy 1-1 do 1-4)
+oraz nauczenie się, jak dobrze pisać C++ na mikrokontroler.
 Ważne jest to, żebym **rozumiał każdą linijkę** tego projektu, a nie tylko żeby gra działała.
 
 ---
@@ -22,7 +23,8 @@ Gdy nie jesteś pewien, w jakim trybie jesteśmy, zapytaj, zamiast zgadywać.
   3. szkic: pseudokod, diagram stanów albo przykład na **innym**, analogicznym problemie.
 - Gdy pokażę swój kod, oceń go i wskaż błędy pytaniami („co się stanie, gdy `x` przekroczy 255?”), a nie poprawkami.
 - Gotowe rozwiązanie podaj **tylko** wtedy, gdy wprost napiszę „pokaż rozwiązanie”.
-- Polecaj materiały: rozdział Reference Manual STM32F446, dokumentacja LL, sprawdzone artykuły.
+- Polecaj materiały: rozdział Reference Manual STM32F446, dokumentacja LL, cppreference, C++ Core Guidelines,
+  sprawdzone artykuły.
 - Gdy uznasz, że rozwiązanie jest na teraz wystarczające i w przyszłości tanie do rozszerzenia, powiedz to wprost i zamknij temat, zamiast dalej go drążyć.
 
 ### `[review]`: ocena i refaktoryzacja
@@ -31,7 +33,8 @@ Gdy nie jesteś pewien, w jakim trybie jesteśmy, zapytaj, zamiast zgadywać.
   poprawności (błędy, UB, przepełnienia, wyścigi z przerwaniami/DMA),
   ryzyka (zależności, globalny stan, magiczne liczby),
   czytelności i architektury (podział na moduły, odpowiedzialności),
-  wydajności tam, gdzie ma znaczenie (pętla gry, rendering, SPI/DMA).
+  wydajności tam, gdzie ma znaczenie (pętla gry, rendering, SPI/DMA),
+  ukrytych kosztów C++ (kopie, alokacje, kod przed `main`, rozdęcie przez szablony, koszt wywołań wirtualnych).
 - Uwagi **numeruj i nadaj priorytet**: 🔴 błąd · 🟠 ryzyko · 🟡 styl/czytelność.
 - Przy każdej uwadze napisz **dlaczego**, a nie tylko co zmienić.
 - Nie zmieniaj kodu bez pytania. Na koniec zapytaj: „robisz to sam, czy mam ja?”.
@@ -43,6 +46,8 @@ Gdy nie jesteś pewien, w jakim trybie jesteśmy, zapytaj, zamiast zgadywać.
 - Zrób implementację od początku do końca: kod, integracja z istniejącymi modułami, kompilacja.
 - Zanim zaczniesz coś większego niż jeden plik, w 3–5 punktach opisz plan i poczekaj na „ok”.
 - Trzymaj się istniejącej architektury i konwencji (poniżej). Nie przepisuj działających modułów bez potrzeby.
+- Przy przenoszeniu modułu na C++ najpierw zaproponuj projekt (typy, odpowiedzialności, co znika z duplikacji)
+  i poczekaj na moją decyzję. Mechaniczne przepisanie według zatwierdzonego projektu robisz Ty.
 - Na koniec podsumowanie dla mnie:
   co zmieniłeś (pliki, funkcje),
   **1–3 rzeczy, które warto, żebym zrozumiał** w tym kodzie,
@@ -54,6 +59,8 @@ Gdy nie jesteś pewien, w jakim trybie jesteśmy, zapytaj, zamiast zgadywać.
 ## O projekcie
 
 - **MCU:** STM32F446RE (Cortex-M4F, 180 MHz (kod ustawia na 144MHz), 512 KB Flash, 128 KB RAM), płytka NUCLEO-F446RE.
+- **Język:** C++23 (nowy i przepisany kod) oraz C (kod jeszcze nieprzepisany). Drivery i warstwa sprzętowa
+  mogą zostać w C, jeśli przepisanie niewiele daje.
 - **Biblioteki:** CMSIS + **STM32 LL (bez HAL)**. Nie wprowadzaj HAL-a.
 - **Wyświetlacz:** LCD po SPI1, transfery przez DMA2, rendering przez „dirty rects” i przewijanie pionowe.
 - **Sterowanie:** pad (`PADControl`, `Input`). **Dźwięk:** `Sound`.
@@ -63,38 +70,50 @@ Gdy nie jesteś pewien, w jakim trybie jesteśmy, zapytaj, zamiast zgadywać.
 
 - `Mario/`: **aktualny projekt**. Tu odbywa się praca. Nie interesuj się resztą repo.
 
-### Moduły (`Mario/Sources`)
+### Moduły (`Mario/sources`)
 
 `Game` (pętla i kontekst gry) · `Level` · `ObjectsManager` · `Physics` · `Collision` ·
 `Animator` · `Camera` · `Renderer` / `RenderEngine` · `LCDControl` · `Input` / `PADControl` ·
-`Sound` · `GraphicsAssets` · `NES_*` (typy, definicje, funkcje wspólne).
+`Sound` · `GraphicsAssets` · `Game_*` / `Common_*` (typy, definicje, funkcje wspólne).
+
+### Migracja na C++
+
+- Migracja idzie małymi krokami. Po każdym gra się kompiluje i działa tak samo jak przed nim.
+- Ostatnia wersja w C jest oznaczona tagiem. To punkt odniesienia dla zachowania gry,
+  zużycia Flash/RAM i czasu klatki.
 
 ### Budowanie (z katalogu `Mario/`)
 
 ```bash
-./ctarget.sh D R       # konfiguracja CMake (D = Debug, R = Release, drugi argument: B = build, C = clean, R = rebuild)
-./cbuild.sh D R        # budowanie  (D = Debug, R = Release, drugi argument: B = build, C = clean, R = rebuild)
+./ctarget.sh D B       # konfiguracja CMake: pierwszy argument D = Debug, R = Release; drugi B = konfiguruj, C = usuń katalog, R = usuń i konfiguruj od nowa
+./cbuild.sh D B        # budowanie: pierwszy argument D = Debug, R = Release; drugi B = build, C = clean, R = rebuild
 ```
+
+---
+
+## C++ na MCU
+
+- Nic nie dzieje się za plecami: bez sterty, wyjątków i RTTI, także pośrednio przez bibliotekę standardową.
+- Obiekty globalne i statyczne inicjalizowane w czasie kompilacji, bez kodu uruchamianego przed `main`.
+- Handlery przerwań i inne symbole, których szuka startup lub linker, z linkowaniem C.
+- Gdzie się da, regułę pilnuje kompilator lub linker, a nie konwencja.
+- Po każdej nowej abstrakcji sprawdź jej koszt: Flash, RAM, stos, czas klatki.
+- Kopiowanie dużych obiektów ma być świadomą decyzją.
 
 ---
 
 ## Konwencje kodu
 
-- Funkcje z prefiksem modułu wielkimi literami: `GAME_Update`, `PLAYER_GetDirtyRect`, `ENEMIES_UpdateFlags`.
-- Typy z sufiksem `_t` (`GameContext_t`, `Rect_t`), enumy z sufiksem `Enum` (`GameStateEnum`),
-  stałe i makra `WIELKIMI_LITERAMI`, wartości w nawiasach.
-- Struktury i enumy przez `typedef`, klamra w linii `typedef`, nazwa po spacji za klamrą zamykającą:
-  `typedef enum {` / `GAME_STATE_PLAYING,` / `} GameStateEnum;`.
-- Zmienne `static` (w pliku i w funkcji) z prefiksem `s_`, globalne z `g_`, lokalne i argumenty bez prefiksu.
-  Nie zaczynaj nazw od `_` (identyfikatory zarezerwowane w C).
-- Wyniki funkcje zwracają przez wskaźnik.
-- Stan gry przekazywany przez `GameContext_t* ctx`. Unikaj nowych zmiennych globalnych.
-- ID obiektów w zakresach z `Game_Types.h`.
-- **Bez dynamicznej alokacji** (`malloc`) w kodzie gry. Tablice o stałym rozmiarze z `Game_Defs.h`.
+Lista poniżej, zasady komentarzy i obsługa błędów obowiązują w obu językach. Sekcja „Konwencje C”
+dotyczy kodu w C, a „Konwencje C++” kodu przepisanego na C++. Nowe konwencje C++ dopisuj dopiero
+po mojej decyzji, a do tego czasu pytaj.
+
+- **Bez dynamicznej alokacji** w kodzie gry. Tablice o stałym rozmiarze.
 - `switch` po enumie: bez `default`, żeby kompilator (`-Werror=switch`) pilnował kompletności case'ów.
   `default` tylko wtedy, gdy celowo obsługujemy część wartości (niezalecane).
 - Pamiętaj o ograniczeniach RAM/Flash i o tym, że kod przerwań/DMA działa równolegle z pętlą gry
   (`volatile`, sekcje krytyczne).
+- Nie zaczynaj nazw od `_` (identyfikatory zarezerwowane), a w C++ nie używaj też `__` w żadnym miejscu nazwy.
 - Komentarze i nazwy w kodzie po angielsku.
 - Komentarze opisują ogólnie, **co robi** jedna lub kilka linijek kodu (zwłaszcza gdy pozornie niezwiązane
   operacje składają się na jedną funkcjonalność). Nie pisz komentarzy, które wymieniają inne funkcje z nazwy,
@@ -113,6 +132,18 @@ Gdy nie jesteś pewien, w jakim trybie jesteśmy, zapytaj, zamiast zgadywać.
 - Kod błędu zwracaj tylko wtedy, gdy wołający może zrobić coś innego.
 - Argumenty sprawdzają funkcje publiczne modułu. Funkcje prywatne ufają wołającemu.
 
+### Konwencje C
+
+- Funkcje z prefiksem modułu wielkimi literami: `GAME_Update`, `PLAYER_GetDirtyRect`, `ENEMIES_UpdateFlags`.
+- Typy z sufiksem `_t` (`GameContext_t`, `Rect_t`), enumy z sufiksem `Enum` (`GameStateEnum`),
+  stałe i makra `WIELKIMI_LITERAMI`, wartości w nawiasach.
+- Struktury i enumy przez `typedef`, klamra w linii `typedef`, nazwa po spacji za klamrą zamykającą:
+  `typedef enum {` / `GAME_STATE_PLAYING,` / `} GameStateEnum;`.
+- Zmienne `static` (w pliku i w funkcji) z prefiksem `s_`, globalne z `g_`, lokalne i argumenty bez prefiksu.
+- Wyniki funkcje zwracają przez wskaźnik.
+- Stan gry przekazywany przez `GameContext_t* ctx`. Unikaj nowych zmiennych globalnych.
+- ID obiektów w zakresach z `Game_Types.h`. Rozmiary tablic z `Game_Defs.h`.
+
 ### Układ pliku `.c`
 
 Sekcje w tej kolejności, każda (poza include'ami) pod banerem
@@ -125,6 +156,69 @@ Sekcje w tej kolejności, każda (poza include'ami) pod banerem
 4. `PUBLIC FUNCTIONS`: w kolejności deklaracji w nagłówku.
 5. `PRIVATE FUNCTIONS`: w kolejności control flow, czyli tak, jak są wywoływane, idąc od funkcji publicznych
    w dół. Małe helpery (np. predykaty) na samym końcu.
+
+### Konwencje C++
+
+Kod w C zachowuje konwencje C. Typ zmienia nazwę, gdy jego moduł przechodzi na C++.
+
+**Moduły**
+- Moduł bez stanu albo sprzęt w jednym egzemplarzu: `namespace` z wolnymi funkcjami;
+  stan i funkcje pomocnicze w anonimowym `namespace` w pliku `.cpp`.
+- Logika, która może mieć wiele egzemplarzy: klasa.
+- Moduł sprzętowy przekazywany jako zależność: jeden globalny obiekt `constinit`
+  przekazywany przez referencję, nie singleton.
+- Nazwy narzucone przez sprzęt lub linker zostają poza `namespace`, z `extern "C"`.
+
+**Nazewnictwo**
+- `PascalCase`: `namespace`, typy, wartości `enum class`, funkcje. `camelCase`: zmienne lokalne i argumenty.
+- Stałe `constexpr` z prefiksem `k` (`kMaxSize`). `WIELKIE_LITERY` tylko dla makr.
+- Prywatny stan z sufiksem `_` (pola klas, zmienne w anonimowym `namespace`). `g_` dla zmiennych
+  globalnych, `s_` dla zmiennych `static` w funkcjach i statycznych pól klas, także prywatnych.
+- Typy bez sufiksów `_t` i `Enum`, nazwane po roli, bez powtarzania nazwy modułu (`Buzzer::Config`).
+- Skróty wielkimi literami (`LCD`); dwa skróty obok siebie można rozdzielić `_`.
+- Długość nazwy rośnie z zasięgiem: krótko w API z jasnym kontekstem, opisowo w logice.
+
+**Parametry i wyniki**
+- Wynik zwracany przez wartość. Parametr wejściowo-wyjściowy tylko wtedy, gdy funkcja zmienia
+  istniejący obiekt wołającego: jako wskaźnik, który nie może być pusty.
+- Wejście do 16 B przez wartość, większe przez `const T&`. Poza tym wskaźnik znaczy „może być pusty”,
+  referencja „zawsze istnieje”.
+- Pola wskazujące na inne obiekty to wskaźniki: pole, które zawsze wskazuje na obiekt, ma typ
+  `NotNull<T*>` (asercja przy tworzeniu), zwykłe `T*` tylko dla pola opcjonalnego.
+- `std::span` zamiast wskaźnika i rozmiaru.
+- Brak wyniku: `std::optional`, bez wartości specjalnych typu `-1`.
+- Błąd, na który wołający może zareagować: `std::expected` z jednym małym, wspólnym `enum class`
+  błędów (podzielonym na warstwy, gdy urośnie), nigdy przez `.value()`. Typ błędu nie jest
+  zagnieżdżony w szablonie klasy.
+- `[[nodiscard]]` tylko tam, gdzie wynik niesie błąd (`expected`, status). Zignorowanie wyniku zwykłego
+  zapytania (także `optional`) to decyzja wołającego, nie błąd.
+
+**Język i biblioteka**
+- Makro tylko tam, gdzie język nie wystarcza; w pozostałych przypadkach `constexpr`, funkcje, szablony.
+- Flagi bitowe jako `enum class` ze wspólnymi operatorami `|`, `&`, `~`.
+- `if constexpr` wszędzie, gdzie obie gałęzie się kompilują; `#ifdef` tylko tam, gdzie nie.
+- Tylko nazwane rzutowania i `std::bit_cast`. `reinterpret_cast` tylko w warstwie sprzętowej, bez `const_cast`.
+  Rzutowanie w stylu C łapie kompilator, rzutowanie funkcyjne (`int(x)`) tylko review.
+- Biblioteka standardowa: wolno to, co przechodzi warstwę obronną; przy pierwszym użyciu nowego
+  nagłówka sprawdź koszt Flash/RAM. Bez `std::function` i strumieni.
+  W kodzie `consteval` wolno używać kontenerów ze sterty.
+
+**Błędy**
+- `static_assert` zawsze, gdy warunek jest znany w czasie kompilacji.
+- Ta sama asercja w kodzie `consteval` i w czasie działania: w kompilatorze przerywa build.
+- Gałąź niemożliwa (np. za kompletnym `switch`) kończy się asercją. Bez `std::unreachable` i `[[assume]]`.
+- Bez `noexcept`.
+
+**Pliki**
+- Nagłówek: `#pragma once`; `extern "C"` tylko w nagłówkach widzianych przez C albo deklarujących
+  symbole sprzętu i linkera; zmienne globalne tylko jako deklaracje `extern`; minimalne include'y,
+  deklaracja zapowiadająca tam, gdzie wystarcza wskaźnik lub referencja.
+- `.cpp`: include'y w kolejności jak w C, na końcu wspólny nagłówek z pragmami ścisłości.
+  Anonimowy `namespace` zamiast `static`.
+- Moduł-`namespace`: układ jak w pliku `.c` (banery, deklaracje pomocniczych na górze, funkcje publiczne,
+  definicje pomocniczych w kolejności wywołań).
+- Klasa: w nagłówku `public` przed `private`; metody w `.cpp` w kolejności z nagłówka; funkcje pomocnicze
+  bez dostępu do pól jako wolne funkcje w anonimowym `namespace`.
 
 ---
 

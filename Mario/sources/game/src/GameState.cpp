@@ -44,7 +44,7 @@ static const uint32_t s_stateSystems[] = {
 };
 
 // Systems table is shorter than the states list: add an entry for the new state
-_Static_assert(sizeof(s_stateSystems) / sizeof(s_stateSystems[0]) == GAME_STATE_COUNT, "s_stateSystems has no entry for every game state");
+static_assert(sizeof(s_stateSystems) / sizeof(s_stateSystems[0]) == GAME_STATE_COUNT, "s_stateSystems has no entry for every game state");
 
 
 //----------------

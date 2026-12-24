@@ -89,7 +89,7 @@ void RENDERER_ScrollRender(RendererState_t* renderer, const GameContext_t* ctx)
 {
 	BOARD_ASSERT(renderer != NULL && ctx != NULL);
 
-	Point_t cameraDiff = {0};
+	Point_t cameraDiff = {};
 	cameraDiff.x = ctx->camera.currPos.x - ctx->camera.prevPos.x;
 
 	if (cameraDiff.x > 0)
@@ -227,7 +227,7 @@ void RENDERER_DirtyRects_Calculate(RendererState_t* renderer, const GameContext_
 		Rect_t dirtyRect;
 		FGOBJECTS_GetDirtyRect(obj, &dirtyRect);
 
-		Rect_t commonRect = {0};
+		Rect_t commonRect = {};
 		RECT_GetIntersection(&cameraRect, &dirtyRect, &commonRect);
 
 		if (RECT_IsIntersection(&commonRect))
@@ -255,7 +255,7 @@ void RENDERER_DirtyRects_Calculate(RendererState_t* renderer, const GameContext_
 		Rect_t dirtyRect;
 		ENEMIES_GetDirtyRect(&ctx->enemies.pool[indexLUT], &dirtyRect);
 
-		Rect_t commonRect = {0};
+		Rect_t commonRect = {};
 		RECT_GetIntersection(&cameraRect, &dirtyRect, &commonRect);
 
 		if (RECT_IsIntersection(&commonRect))
@@ -275,7 +275,7 @@ void RENDERER_DirtyRects_Calculate(RendererState_t* renderer, const GameContext_
 	Rect_t dirtyRect;
 	PLAYER_GetDirtyRect(&ctx->player, &dirtyRect);
 
-	Rect_t commonRect = {0};
+	Rect_t commonRect = {};
 	RECT_GetIntersection(&cameraRect, &dirtyRect, &commonRect);
 
 	if (RECT_IsIntersection(&commonRect))
@@ -308,7 +308,7 @@ void RENDERER_DirtyRects_Calculate(RendererState_t* renderer, const GameContext_
 			if (i == j)	{ continue; }
 			if (dirtyRects[j].used)	{ continue; }
 
-			Rect_t commonRect = {0};
+			Rect_t commonRect = {};
 			RECT_GetIntersection(&dirtyRects[i].rect, &dirtyRects[j].rect, &commonRect);
 
 			if (RECT_IsIntersection(&commonRect))
@@ -446,7 +446,7 @@ void RENDERER_DirtyRects_Render(RendererState_t* renderer, const GameContext_t* 
 static void RENDERER_RenderFloor(const BackgroundRepObject_t* floor)
 {
 	const BaseAsset_t* baseAsset = &floor->asset->baseAsset;
-	SpriteRender_t renderContext = {0};
+	SpriteRender_t renderContext = {};
 
 	for (int i = 0; i < floor->mulVector.y; i++)
 	{
@@ -478,12 +478,12 @@ static void RENDERER_RenderBGObject(const BackgroundObject_t* obj, const Rect_t*
 	posRect.p2.x = obj->mapPos.x + obj->asset->baseAsset.sprite.size.x;
 	posRect.p2.y = obj->mapPos.y + obj->asset->baseAsset.sprite.size.y;
 
-	Rect_t commonRect = {0};
+	Rect_t commonRect = {};
 	RECT_GetIntersection(mapRectToDraw, &posRect, &commonRect);
 
 	if (RECT_IsIntersection(&commonRect))
 	{
-		SpriteRender_t renderContext = {0};
+		SpriteRender_t renderContext = {};
 		renderContext.commonRect = commonRect;
 		renderContext.baseRect = *screenRect;
 		renderContext.baseToSpriteOffset.x = posRect.p1.x - mapRectToDraw->p1.x;
@@ -504,12 +504,12 @@ static void RENDERER_RenderFGObject(const ForegroundObject_t* obj, const Rect_t*
 	posRect.p2.x = obj->currMapPos.x + obj->asset.baseAsset.sprite.size.x;
 	posRect.p2.y = obj->currMapPos.y + obj->asset.baseAsset.sprite.size.y;
 
-	Rect_t commonRect = {0};
+	Rect_t commonRect = {};
 	RECT_GetIntersection(mapRectToDraw, &posRect, &commonRect);
 
 	if (RECT_IsIntersection(&commonRect))
 	{
-		SpriteRender_t renderContext = {0};
+		SpriteRender_t renderContext = {};
 		renderContext.commonRect = commonRect;
 		renderContext.baseRect = *screenRect;
 		renderContext.baseToSpriteOffset.x = obj->currMapPos.x - mapRectToDraw->p1.x;
@@ -530,12 +530,12 @@ static void RENDERER_RenderEnemy(const EnemyState_t* enemy, const Rect_t* mapRec
 	posRect.p2.x = enemy->currMapPos.x + enemy->asset.baseAsset.sprite.size.x;
 	posRect.p2.y = enemy->currMapPos.y + enemy->asset.baseAsset.sprite.size.y;
 
-	Rect_t commonRect = {0};
+	Rect_t commonRect = {};
 	RECT_GetIntersection(mapRectToDraw, &posRect, &commonRect);
 
 	if (RECT_IsIntersection(&commonRect))
 	{
-		SpriteRender_t renderContext = {0};
+		SpriteRender_t renderContext = {};
 		renderContext.commonRect = commonRect;
 		renderContext.baseRect = *screenRect;
 		renderContext.baseToSpriteOffset.x = enemy->currMapPos.x - mapRectToDraw->p1.x;
@@ -556,12 +556,12 @@ static void RENDERER_RenderPlayer(const PlayerState_t* player, const Rect_t* map
 	posRect.p2.x = player->currMapPos.x + player->asset.baseAsset.sprite.size.x;
 	posRect.p2.y = player->currMapPos.y + player->asset.baseAsset.sprite.size.y;
 
-	Rect_t commonRect = {0};
+	Rect_t commonRect = {};
 	RECT_GetIntersection(mapRectToDraw, &posRect, &commonRect);
 
 	if (RECT_IsIntersection(&commonRect))
 	{
-		SpriteRender_t renderContext = {0};
+		SpriteRender_t renderContext = {};
 		renderContext.commonRect = commonRect;
 		renderContext.baseRect = *screenRect;
 		renderContext.baseToSpriteOffset.x = player->currMapPos.x - mapRectToDraw->p1.x;

@@ -27,6 +27,7 @@
 #include "Physics.h"
 #include "printf_logger.h"
 #include "Renderer.h"
+#include "StackMonitor.h"
 #include "BatteryControl.h"
 
 
@@ -39,7 +40,7 @@ static void PLAYER_ClearFlags(PlayerState_t* player);
 static void GAME_CalcDirtyRect(const Point_t* prevPos, const Point_t* prevSize, const Point_t* currPos, const Point_t* currSize, Rect_t* dirtyRect);
 
 
-static GameContext_t s_gameCtx = {0};
+static GameContext_t s_gameCtx = {};
 
 
 //----------------
@@ -362,6 +363,8 @@ void GAME_Update(void)
 			s->printStatsTimer = GetTimestamp();
 			uint32_t uptimeMS = GetUptimeMS();
 
+			uint32_t stackMaxUsage = StackMonitor::MaxUsage();
+
 			if (false) // Human readable mode
 			{
 				printf_str("=======================================================\n");
@@ -378,6 +381,8 @@ void GAME_Update(void)
 				}
 				printf_c('\n');
 
+				printf_v("Stack max usage: %d B\n", stackMaxUsage);
+
 				printf_v("Battery: mVBat: %d\n", mVBat);
 
 				const ObjectsManager_t* mgr = &ctx->objectsManager;
@@ -386,11 +391,12 @@ void GAME_Update(void)
 			}
 			else // CSV mode
 			{
-				printf_v("%d\t%d\t%d\t%d\t%d\t\n",
+				printf_v("%d\t%d\t%d\t%d\t%d\t%d\t\n",
 					uptimeMS,
 					s->frameCounter,
 					s->maxFrameTime,
 					s->maxTimeSum,
+					stackMaxUsage,
 					mVBat);
 			}
 			
@@ -507,7 +513,7 @@ static bool ENEMIES_CalcIsOnScreen(const EnemyState_t* enemy, const Rect_t* scre
 	enemyRect.p2.x = enemy->currMapPos.x + enemy->asset.baseAsset.sprite.size.x;
 	enemyRect.p2.y = enemy->currMapPos.y + enemy->asset.baseAsset.sprite.size.y;
 
-	Rect_t commonRect = {0};
+	Rect_t commonRect = {};
 	RECT_GetIntersection(&enemyRect, screenRect, &commonRect);
 
 	if (RECT_IsIntersection(&commonRect)) {
