@@ -36,6 +36,25 @@ Pisać, gdy pojawi się pierwsze miejsce, które tego potrzebuje.
       `sign-conversion` 21, `shadow` 7, `pedantic` 37.
 - [ ] Pomiar `<ranges>` przy `-O0`: ile rośnie Flash i stos w Debug w porównaniu z pętlą `for`.
 
+## Driver logowania przez SWO (`printf_logger.cpp`)
+
+- [ ] Czekanie na `ITM->PORT[0]` bez limitu: zatrzymany TPIU (np. debugger zmienia konfigurację
+      śledzenia przy rozłączaniu) zawiesza grę w `printf_c`. Ograniczone czekanie na znak,
+      po przekroczeniu limitu zgubić znak (albo wyłączyć logowanie) i zliczyć zgubione w zmiennej
+      `volatile`. Wzór: `hw/bsp/board.c` w TinyUSB.
+- [ ] `printf_c` nie sprawdza `DEMCR.TRCENA`: przy `TRCENA = 0` odczyt portu ITM jest nieokreślony.
+- [ ] `printf_init` programuje ITM i TPIU przed ustawieniem `TRCENA`. Działa tylko dlatego,
+      że wcześniej w `main` licznik cykli DWT ustawia `TRCENA`.
+- [ ] `RCC->APB2ENR |= (1 << 0)` włącza zegar TIM1, niezwiązany z SWO. Ustalić, po co to było.
+- [ ] `#if SYSCLOCK_MHZ == SYSCLOCK_144MHZ` bez `BoardDefs.h`: oba makra niezdefiniowane, `0 == 0`,
+      gałąź 144 MHz wybrana przypadkiem. Komentarz „2 MHz” przy gałęzi 16 MHz daje 1 MHz.
+      Po poprawce włączyć `-Wundef` w flagach (dziś to jedyne 2 ostrzeżenia w projekcie).
+- [ ] `C_DEBUGEN` kasuje tylko debugger albo power-on reset, więc znaczy „debug włączony od
+      zasilenia”, nie „debugger teraz podpięty”. To samo sprawdzenie jest w `FaultHandler.cpp`:
+      jeden właściciel i nazwa zgodna ze znaczeniem.
+- [ ] Test na płytce po poprawce: licznik klatek po SWO, Disconnect i Terminate w IDE,
+      wyjęcie kabla ST-Linka przy zasilaniu z baterii.
+
 ## Punkt odniesienia
 
 Ostatnia wersja w C: tag `V0.1`.
