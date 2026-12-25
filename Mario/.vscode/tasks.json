@@ -99,13 +99,13 @@
             "label": "SWO: Flash and log",
             "dependsOn": "CubeProg: Flash project (SWD)",
             "windows": {
-                "command": "C:/Program Files/Git/bin/bash.exe"
+                "command": "python"
             },
             "linux": {
-                "command": "bash"
+                "command": "python3"
             },
             "args": [
-                "clog.sh"
+                "clog.py"
             ],
             "options": {
                 "cwd": "${workspaceFolder}"

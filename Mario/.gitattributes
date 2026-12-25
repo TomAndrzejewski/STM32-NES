@@ -1,0 +1,2 @@
+# Scripts keep LF so their first line works on Linux after a checkout on Windows
+*.py text eol=lf

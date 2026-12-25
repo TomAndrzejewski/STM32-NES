@@ -85,9 +85,16 @@ Gdy nie jesteś pewien, w jakim trybie jesteśmy, zapytaj, zamiast zgadywać.
 ### Budowanie (z katalogu `Mario/`)
 
 ```bash
-./ctarget.sh D B       # konfiguracja CMake: pierwszy argument D = Debug, R = Release; drugi B = konfiguruj, C = usuń katalog, R = usuń i konfiguruj od nowa
-./cbuild.sh D B        # budowanie: pierwszy argument D = Debug, R = Release; drugi B = build, C = clean, R = rebuild
+cmake --preset Debug                          # konfiguracja (albo Release), także po dodaniu nowego pliku .cpp
+cmake --preset Debug --fresh                  # konfiguracja od nowa
+cmake --build --preset Debug                  # budowanie
+cmake --build --preset Debug --target clean   # czyszczenie
+cmake --build --preset Debug --clean-first    # rebuild
 ```
+
+Te same polecenia działają na Windowsie i Linuksie. Wymagany jest Python 3.9+ (kontrola symboli po linkowaniu).
+Skrypty pomocnicze (na Linuksie `python3`): `python defence/run.py` (testy warstwy obronnej),
+`python cmodule.py <warstwa> <Moduł>` (szkielet modułu C++), `python clog.py` (log SWO do pliku).
 
 ---
 

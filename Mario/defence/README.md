@@ -13,7 +13,7 @@ The rules below make each of these problems **fail the build** instead of the MC
 |---|---|---|
 | 1. Compiler | `cmake/MarioTarget.cmake` | C++23 with `-fno-exceptions`, `-fno-rtti`, `-fno-threadsafe-statics`, stack frame limit of a single function, C++ warnings as errors |
 | 2. Linker | `cmake/MarioTarget.cmake` | allocation functions are wrapped (`--wrap`) and the wrappers do not exist, so any heap use is an undefined reference |
-| 3. Symbol check | `cmake/check_elf_symbols.sh` | after every link, scans the elf and object files for forbidden symbols and fails with an explanation |
+| 3. Symbol check | `cmake/check_elf_symbols.py` | after every link, scans the elf and object files for forbidden symbols and fails with an explanation |
 | Runtime traps | `sources/platform/src/CppRuntime.cpp` | C++ runtime hooks the compiler may reference (`operator delete`, `__cxa_pure_virtual`) end in `BOARD_ASSERT` |
 | Fault report | `sources/platform/src/FaultHandler.cpp` | HardFault, MemManage, BusFault and UsageFault print where and why they happened instead of looping silently |
 | Stack monitor | `sources/platform/src/StackMonitor.cpp` | free RAM is filled with a pattern at start, the deepest stack use is reported with the game statistics |
@@ -59,13 +59,13 @@ the defence, and what build output is expected.
 
 ## Running
 
-From `Mario/`, after `./ctarget.sh D B` and `./ctarget.sh R B`:
+From `Mario/`, after `cmake --preset Debug` and `cmake --preset Release`:
 
 ```bash
-defence/run.sh
+python defence/run.py     # python3 on Linux
 ```
 
-Both configurations are tested by default, `defence/run.sh D` or `R` tests one.
+Both configurations are tested by default, `python defence/run.py Debug` (or `Release`) tests one.
 
 `PASS` means the defence worked: the image built when it should, or the build failed
 with the expected message. Logs of every test are in `build/<type>/defence_logs/`.
@@ -151,4 +151,4 @@ Risks of the "check the cost" group:
 ## Adding a test
 
 Drop a new `tests/NN_name.cpp` with the four header lines (`DEFENCE`, `WITHOUT IT`,
-`CAUGHT BY`, `EXPECT`) and a `main()`. `run.sh` picks it up automatically.
+`CAUGHT BY`, `EXPECT`) and a `main()`. `run.py` picks it up automatically.

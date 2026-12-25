@@ -1,6 +1,6 @@
 # -----------------------------------------------------------------------------
 # Defence tests: every file in tests/ is a separate firmware image built with
-# exactly the same settings as the game. Run them with defence/run.sh.
+# exactly the same settings as the game. Run them with defence/run.py.
 # -----------------------------------------------------------------------------
 
 file(GLOB DEFENCE_TESTS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/tests/*.cpp")

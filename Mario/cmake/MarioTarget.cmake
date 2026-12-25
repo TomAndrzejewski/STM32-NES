@@ -8,8 +8,11 @@ set(MARIO_LINKER_SCRIPT
 )
 
 set(MARIO_CHECK_SYMBOLS_SCRIPT
-    ${CMAKE_SOURCE_DIR}/cmake/check_elf_symbols.sh
+    ${CMAKE_SOURCE_DIR}/cmake/check_elf_symbols.py
 )
+
+# Runs the symbol check on every host OS
+find_package(Python3 3.9 REQUIRED COMPONENTS Interpreter)
 
 # Max stack frame of a single function, in bytes
 set(MARIO_MAX_STACK_FRAME 512)
@@ -188,7 +191,7 @@ endfunction()
 function(mario_add_symbol_check TARGET SCRIPT_OPTIONS)
 
     add_custom_command(TARGET ${TARGET} POST_BUILD
-        COMMAND ${MARIO_CHECK_SYMBOLS_SCRIPT}
+        COMMAND ${Python3_EXECUTABLE} ${MARIO_CHECK_SYMBOLS_SCRIPT}
                 ${SCRIPT_OPTIONS}
                 ${CMAKE_NM}
                 $<TARGET_FILE:${TARGET}>
@@ -197,5 +200,8 @@ function(mario_add_symbol_check TARGET SCRIPT_OPTIONS)
         COMMAND_EXPAND_LISTS
         VERBATIM
     )
+
+    # Changed rules have to be checked again on an image that is already linked
+    set_property(TARGET ${TARGET} APPEND PROPERTY LINK_DEPENDS ${MARIO_CHECK_SYMBOLS_SCRIPT})
 
 endfunction()
