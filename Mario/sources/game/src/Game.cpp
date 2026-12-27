@@ -516,7 +516,7 @@ static bool ENEMIES_CalcIsOnScreen(const EnemyState_t* enemy, const Rect_t* scre
 	Rect_t commonRect = {};
 	RECT_GetIntersection(&enemyRect, screenRect, &commonRect);
 
-	if (RECT_IsIntersection(&commonRect)) {
+	if (RECT_IsTouchOrOverlap(&commonRect)) {
 		return true;
 	} else {
 		return false;

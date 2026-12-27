@@ -174,7 +174,7 @@ void RE_FillSprite(const Sprite_t* sprite, const SpriteRender_t* renderContext)
 	Rect_t commonFBRect = {};
 	RECT_GetIntersection(&spriteFBRect, &fbRect, &commonFBRect);
 
-	if (RECT_IsIntersection(&commonFBRect))
+	if (RECT_IsTouchOrOverlap(&commonFBRect))
 	{
 		int spriteStartOffsetX = (renderContext->baseToSpriteOffset.x < 0) ? -renderContext->baseToSpriteOffset.x : 0;
 		int spriteStartOffsetY = (renderContext->baseToSpriteOffset.y < 0) ? -renderContext->baseToSpriteOffset.y : 0;

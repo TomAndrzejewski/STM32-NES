@@ -230,7 +230,7 @@ void RENDERER_DirtyRects_Calculate(RendererState_t* renderer, const GameContext_
 		Rect_t commonRect = {};
 		RECT_GetIntersection(&cameraRect, &dirtyRect, &commonRect);
 
-		if (RECT_IsIntersection(&commonRect))
+		if (RECT_IsOverlap(&commonRect))
 		{
 			if (renderer->activeDirtyRects >= DIRTY_RECTS_SIZE) {
 				printf_str("\n### activeDirtyRects exeeds DIRTY_RECTS_SIZE ###\n");
@@ -258,7 +258,7 @@ void RENDERER_DirtyRects_Calculate(RendererState_t* renderer, const GameContext_
 		Rect_t commonRect = {};
 		RECT_GetIntersection(&cameraRect, &dirtyRect, &commonRect);
 
-		if (RECT_IsIntersection(&commonRect))
+		if (RECT_IsOverlap(&commonRect))
 		{
 			if (renderer->activeDirtyRects >= DIRTY_RECTS_SIZE) {
 				printf_str("\n### activeDirtyRects exeeds DIRTY_RECTS_SIZE ###\n");
@@ -278,7 +278,7 @@ void RENDERER_DirtyRects_Calculate(RendererState_t* renderer, const GameContext_
 	Rect_t commonRect = {};
 	RECT_GetIntersection(&cameraRect, &dirtyRect, &commonRect);
 
-	if (RECT_IsIntersection(&commonRect))
+	if (RECT_IsOverlap(&commonRect))
 	{
 		if (renderer->activeDirtyRects >= DIRTY_RECTS_SIZE) {
 			printf_str("\n### activeDirtyRects exeeds DIRTY_RECTS_SIZE ###\n");
@@ -311,7 +311,7 @@ void RENDERER_DirtyRects_Calculate(RendererState_t* renderer, const GameContext_
 			Rect_t commonRect = {};
 			RECT_GetIntersection(&dirtyRects[i].rect, &dirtyRects[j].rect, &commonRect);
 
-			if (RECT_IsIntersection(&commonRect))
+			if (RECT_IsTouchOrOverlap(&commonRect))
 			{
 				Rect_t commonORRect;
 				commonORRect.p1.x = MATH_Min(dirtyRects[i].rect.p1.x, dirtyRects[j].rect.p1.x);
@@ -481,7 +481,7 @@ static void RENDERER_RenderBGObject(const BackgroundObject_t* obj, const Rect_t*
 	Rect_t commonRect = {};
 	RECT_GetIntersection(mapRectToDraw, &posRect, &commonRect);
 
-	if (RECT_IsIntersection(&commonRect))
+	if (RECT_IsTouchOrOverlap(&commonRect))
 	{
 		SpriteRender_t renderContext = {};
 		renderContext.commonRect = commonRect;
@@ -507,7 +507,7 @@ static void RENDERER_RenderFGObject(const ForegroundObject_t* obj, const Rect_t*
 	Rect_t commonRect = {};
 	RECT_GetIntersection(mapRectToDraw, &posRect, &commonRect);
 
-	if (RECT_IsIntersection(&commonRect))
+	if (RECT_IsTouchOrOverlap(&commonRect))
 	{
 		SpriteRender_t renderContext = {};
 		renderContext.commonRect = commonRect;
@@ -533,7 +533,7 @@ static void RENDERER_RenderEnemy(const EnemyState_t* enemy, const Rect_t* mapRec
 	Rect_t commonRect = {};
 	RECT_GetIntersection(mapRectToDraw, &posRect, &commonRect);
 
-	if (RECT_IsIntersection(&commonRect))
+	if (RECT_IsTouchOrOverlap(&commonRect))
 	{
 		SpriteRender_t renderContext = {};
 		renderContext.commonRect = commonRect;
@@ -559,7 +559,7 @@ static void RENDERER_RenderPlayer(const PlayerState_t* player, const Rect_t* map
 	Rect_t commonRect = {};
 	RECT_GetIntersection(mapRectToDraw, &posRect, &commonRect);
 
-	if (RECT_IsIntersection(&commonRect))
+	if (RECT_IsTouchOrOverlap(&commonRect))
 	{
 		SpriteRender_t renderContext = {};
 		renderContext.commonRect = commonRect;

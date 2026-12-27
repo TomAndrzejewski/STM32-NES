@@ -11,6 +11,8 @@ Stan projektu, który nie wynika z kodu ani z historii gita. Zamknięty punkt us
 - [ ] `-Werror=nrvo` zamiast ostrzeżenia `-Wnrvo`.
 - [ ] Niespójność „pustego” obiektu: nieużywany obiekt ma `id = OBJECT_NOT_USED` (`-1`),
       a obiekty zerowane (`= {}`) mają `id = 0`. Sprawdzić, które miejsca zakładają jedno, a które drugie.
+- [ ] `.clang-format` ze stylem projektu (taby, układ klamer, bez sortowania include'ów i łamania komentarzy,
+      `thirdparty/` wykluczone). Formatować moduł po module przy migracji, w osobnych commitach.
 
 ## Uzgodnione, ale jeszcze nienapisane
 

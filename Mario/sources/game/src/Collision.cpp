@@ -86,7 +86,7 @@ static void COLLISION_Calculate(CollisionState_t* coll, const GameContext_t* ctx
 	Rect_t bumpRect = {};
 	RECT_GetIntersection(&playerRect, &floorRect, &bumpRect);
 
-	if (RECT_IsIntersection(&bumpRect)) {
+	if (RECT_IsTouchOrOverlap(&bumpRect)) {
 		if (coll->size < COLLISIONS_SIZE) {
 			coll->bumps[coll->size].bumpID = PLAYER_BUMP_FLOOR;
 			coll->bumps[coll->size].actor1 = (GameObjectRef_t){ ctx->player.id, 0 };
@@ -115,7 +115,7 @@ static void COLLISION_Calculate(CollisionState_t* coll, const GameContext_t* ctx
 		Rect_t bumpRect = {};
 		RECT_GetIntersection(&playerRect, &objRect, &bumpRect);
 
-		if (RECT_IsIntersection(&bumpRect)) {
+		if (RECT_IsTouchOrOverlap(&bumpRect)) {
 			if (coll->size < COLLISIONS_SIZE) {
 				Bump_t* bump = &coll->bumps[coll->size];
 				bump->bumpID = PLAYER_BUMP_FG_OBJECT;
@@ -153,7 +153,7 @@ static void COLLISION_Calculate(CollisionState_t* coll, const GameContext_t* ctx
 		Rect_t bumpRect = {};
 		RECT_GetIntersection(&playerRectAgainstEnemy, &enemyRect, &bumpRect);
 
-		if (RECT_IsIntersection(&bumpRect)) {
+		if (RECT_IsTouchOrOverlap(&bumpRect)) {
 			if (coll->size < COLLISIONS_SIZE) {
 				Bump_t* bump = &coll->bumps[coll->size];
 				bump->bumpID = PLAYER_BUMP_ENEMY;
@@ -200,7 +200,7 @@ static void COLLISION_Calculate(CollisionState_t* coll, const GameContext_t* ctx
 		Rect_t bumpRect = {};
 		RECT_GetIntersection(&objRect, &floorRect, &bumpRect);
 
-		if (RECT_IsIntersection(&bumpRect)) {
+		if (RECT_IsTouchOrOverlap(&bumpRect)) {
 			if (coll->size < COLLISIONS_SIZE) {
 				coll->bumps[coll->size].bumpID = FG_OBJECT_BUMP_FLOOR;
 				coll->bumps[coll->size].actor1 = (GameObjectRef_t){ fgObject->id, indexLUT };
@@ -242,7 +242,7 @@ static void COLLISION_Calculate(CollisionState_t* coll, const GameContext_t* ctx
 			Rect_t bumpRect = {};
 			RECT_GetIntersection(&objRect, &objRect2, &bumpRect);
 
-			if (RECT_IsIntersection(&bumpRect)) {
+			if (RECT_IsTouchOrOverlap(&bumpRect)) {
 				if (coll->size < COLLISIONS_SIZE) {
 					coll->bumps[coll->size].bumpID = FG_OBJECT_BUMP_FG_OBJECT;
 					coll->bumps[coll->size].actor1 = (GameObjectRef_t){ fgObject->id, indexLUT };
@@ -274,7 +274,7 @@ static void COLLISION_Calculate(CollisionState_t* coll, const GameContext_t* ctx
 		Rect_t bumpRect = {};
 		RECT_GetIntersection(&objRect, &floorRect, &bumpRect);
 
-		if (RECT_IsIntersection(&bumpRect)) {
+		if (RECT_IsTouchOrOverlap(&bumpRect)) {
 			if (coll->size < COLLISIONS_SIZE) {
 				coll->bumps[coll->size].bumpID = ENEMY_BUMP_FLOOR;
 				coll->bumps[coll->size].actor1 = (GameObjectRef_t){ enemy->id, indexLUT };
@@ -309,7 +309,7 @@ static void COLLISION_Calculate(CollisionState_t* coll, const GameContext_t* ctx
 			Rect_t bumpRect = {};
 			RECT_GetIntersection(&objRect, &objRect2, &bumpRect);
 
-			if (RECT_IsIntersection(&bumpRect)) {
+			if (RECT_IsTouchOrOverlap(&bumpRect)) {
 				if (coll->size < COLLISIONS_SIZE) {
 					coll->bumps[coll->size].bumpID = ENEMY_BUMP_FG_OBJECT;
 					coll->bumps[coll->size].actor1 = (GameObjectRef_t){ enemy->id, indexLUT };

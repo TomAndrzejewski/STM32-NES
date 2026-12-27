@@ -63,11 +63,21 @@ void RECT_GetIntersection(const Rect_t* r1, const Rect_t* r2, Rect_t* result)
 	result->p2.y = MATH_Min(r1->p2.y, r2->p2.y);
 }
 
-bool RECT_IsIntersection(const Rect_t* commonRect)
+bool RECT_IsTouchOrOverlap(const Rect_t* commonRect)
 {
 	BOARD_ASSERT(commonRect != NULL);
 
 	if (commonRect->p1.x <= commonRect->p2.x && commonRect->p1.y <= commonRect->p2.y) {
+		return true;
+	}
+	return false;
+}
+
+bool RECT_IsOverlap(const Rect_t* commonRect)
+{
+	BOARD_ASSERT(commonRect != nullptr);
+
+	if (commonRect->p1.x < commonRect->p2.x && commonRect->p1.y < commonRect->p2.y) {
 		return true;
 	}
 	return false;

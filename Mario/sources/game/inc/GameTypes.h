@@ -97,10 +97,10 @@ typedef struct {
 } BackgroundAsset_t;
 
 typedef struct {
-	GameObjectIDEnum id; // one-time initialized
-	BaseAsset_t baseAsset; // one-time initialized or changing in ANIMATOR
+	GameObjectIDEnum id; //< one-time initialized
+	BaseAsset_t baseAsset; //< one-time initialized or changing in ANIMATOR
 
-	Rect_t BBox; // one-time initialized, p1 - offset from (0,0) in sprite, p2 - length
+	Rect_t BBox; //< one-time initialized, relative to the left-bottom corner of the sprite
 
 } SimpleAsset_t;
 
