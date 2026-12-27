@@ -112,9 +112,9 @@ void RENDERER_ScrollRender(RendererState_t* renderer, const GameContext_t* ctx)
 		Rect_t leftScreenRect;
 		Rect_t rightScreenRect;
 
-		rightMapRect.p1.x = ctx->camera.prevPos.x + LCD_WIDTH - 1;
+		rightMapRect.p1.x = ctx->camera.prevPos.x + LCD_WIDTH;
 		rightMapRect.p1.y = ctx->map.floorYLevel;
-		rightMapRect.p2.x = ctx->camera.currPos.x + LCD_WIDTH - 1;
+		rightMapRect.p2.x = ctx->camera.currPos.x + LCD_WIDTH;
 		rightMapRect.p2.y = LCD_HEIGHT;
 
 		leftScreenRect.p1.x = 0;
@@ -122,9 +122,9 @@ void RENDERER_ScrollRender(RendererState_t* renderer, const GameContext_t* ctx)
 		leftScreenRect.p2.x = cameraDiff.x;
 		leftScreenRect.p2.y = LCD_HEIGHT;
 
-		rightScreenRect.p1.x = LCD_WIDTH - cameraDiff.x - 1;
+		rightScreenRect.p1.x = LCD_WIDTH - cameraDiff.x;
 		rightScreenRect.p1.y = ctx->map.floorYLevel;
-		rightScreenRect.p2.x = LCD_WIDTH - 1;
+		rightScreenRect.p2.x = LCD_WIDTH;
 		rightScreenRect.p2.y = LCD_HEIGHT;
 
 		int baseRectArea;
