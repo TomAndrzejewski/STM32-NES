@@ -524,7 +524,11 @@ static void COLLISION_Player_Enemy_Handle(PlayerState_t* player, EnemyState_t* e
 	case BUMP_SIDE_RIGHT:
 	{
 		if (!player->IsImmune) {
-			GAME_STATE_RaiseEvent(sm, GAME_EVENT_PLAYER_DIED);
+			//todotomka wylaczone bo nie dziala za dobrze
+			if (0) 
+			{
+				// GAME_STATE_RaiseEvent(sm, GAME_EVENT_PLAYER_DIED);
+			}
 		}
 
 		break;
