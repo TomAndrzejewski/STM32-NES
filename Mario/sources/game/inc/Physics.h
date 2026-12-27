@@ -8,7 +8,7 @@
 #ifndef SOURCES_INC_PHYSICS_H_
 #define SOURCES_INC_PHYSICS_H_
 
-#include "Game_Types.h"
+#include "GameTypes.h"
 
 void    PHYSICS_Update(GameContext_t* ctx);
 void    PHYSICS_Player_Update(PlayerState_t* player, const GameContext_t* ctx);

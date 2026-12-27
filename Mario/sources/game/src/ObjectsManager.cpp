@@ -9,11 +9,11 @@
 
 #include <string.h>
 
-#include "Game_Types.h"
+#include "GameTypes.h"
 #include "GraphicsAssets.h"
 #include "BoardFunctions.h"
 #include "BoardAssert.h"
-#include "printf_logger.h"
+#include "Logger.h"
 
 
 //----------------

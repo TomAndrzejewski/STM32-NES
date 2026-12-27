@@ -8,7 +8,7 @@
 #ifndef SOURCES_INC_COLLISION_H_
 #define SOURCES_INC_COLLISION_H_
 
-#include "Game_Types.h"
+#include "GameTypes.h"
 
 void    COLLISION_Update(GameContext_t* ctx);
 

@@ -10,13 +10,13 @@
 #include <stddef.h>
 
 #include "Game.h"
-#include "Game_Types.h"
+#include "GameTypes.h"
 #include "Geometry.h"
 #include "LCDControl.h"
 #include "BoardAssert.h"
 #include "BoardFunctions.h"
-#include "Common_Math.h"
-#include "printf_logger.h"
+#include "CommonMath.h"
+#include "Logger.h"
 #include "RenderEngine.h"
 
 

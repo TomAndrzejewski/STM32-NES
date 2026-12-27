@@ -7,7 +7,7 @@ Stan projektu, który nie wynika z kodu ani z historii gita. Zamknięty punkt us
 - [ ] Usuwanie konstruktora kopiującego w dużych typach: A zawsze, B nigdy, C według znaczenia
       (rzeczy unikalne niekopiowalne). Znany koszt: usunięcie kopii wprost w strukturze odbiera
       jej inicjalizację agregatową (`constinit` z `.pole =`), niekopiowalna klasa bazowa jej nie odbiera.
-      Najpierw samodzielne eksperymenty z `Notes/copy-elision/`.
+      Najpierw samodzielne eksperymenty z `notes/copy-elision/`.
 - [ ] `-Werror=nrvo` zamiast ostrzeżenia `-Wnrvo`.
 - [ ] Niespójność „pustego” obiektu: nieużywany obiekt ma `id = OBJECT_NOT_USED` (`-1`),
       a obiekty zerowane (`= {}`) mają `id = 0`. Sprawdzić, które miejsca zakładają jedno, a które drugie.
@@ -25,7 +25,7 @@ Pisać, gdy pojawi się pierwsze miejsce, które tego potrzebuje.
 ## Nauka
 
 - [ ] Ćwiczenie z copy elision: `Load()` zwracające `std::expected<Level, Error>`
-      (opis w `Notes/copy-elision/README.md`).
+      (opis w `notes/copy-elision/README.md`).
 
 ## Dług techniczny
 
@@ -36,7 +36,7 @@ Pisać, gdy pojawi się pierwsze miejsce, które tego potrzebuje.
       `sign-conversion` 21, `shadow` 7, `pedantic` 37.
 - [ ] Pomiar `<ranges>` przy `-O0`: ile rośnie Flash i stos w Debug w porównaniu z pętlą `for`.
 
-## Driver logowania przez SWO (`printf_logger.cpp`)
+## Driver logowania przez SWO (`Logger.cpp`)
 
 - [ ] Czekanie na `ITM->PORT[0]` bez limitu: zatrzymany TPIU (np. debugger zmienia konfigurację
       śledzenia przy rozłączaniu) zawiesza grę w `printf_c`. Ograniczone czekanie na znak,

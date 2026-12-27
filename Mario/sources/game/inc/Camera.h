@@ -8,7 +8,7 @@
 #ifndef SOURCES_INC_CAMERA_H_
 #define SOURCES_INC_CAMERA_H_
 
-#include "Game_Types.h"
+#include "GameTypes.h"
 
 void 	CAMERA_Update(CameraState_t* camera, const GameContext_t* ctx);
 

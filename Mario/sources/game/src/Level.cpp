@@ -9,7 +9,7 @@
 
 #include <string.h>
 
-#include "Game_Types.h"
+#include "GameTypes.h"
 #include "LCDControl.h"
 #include "Sound.h"
 

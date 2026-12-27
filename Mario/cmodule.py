@@ -2,30 +2,20 @@
 """Create <Module>.h and <Module>.cpp skeletons of a C++ namespace module, following CLAUDE.md.
 
 Usage: python cmodule.py <layer> <ModuleName> [-f]
-  layer:      app | common | drivers | game | platform | thirdparty
+  layer:      common | drivers | game | platform
   ModuleName: e.g. BatteryControl (file names and the namespace are derived from it)
   -f:         overwrite existing files
 """
 
 import argparse
-import getpass
 import re
 import sys
-from datetime import date
 from pathlib import Path
 
 SOURCES_DIR = Path(__file__).resolve().parent / "sources"
-LAYERS = ["app", "common", "drivers", "game", "platform", "thirdparty"]
-MONTHS = ["sty", "lut", "mar", "kwi", "maj", "cze", "lip", "sie", "wrz", "paz", "lis", "gru"]
+LAYERS = ["common", "drivers", "game", "platform"]
 
 HEADER_TEMPLATE = """\
-/*
- * @MODULE@.h
- *
- *  Created on: @DATE@
- *      Author: @AUTHOR@
- */
-
 #pragma once
 
 namespace @MODULE@ {
@@ -36,13 +26,6 @@ namespace @MODULE@ {
 """
 
 SOURCE_TEMPLATE = """\
-/*
- * @MODULE@.cpp
- *
- *  Created on: @DATE@
- *      Author: @AUTHOR@
- */
-
 #include "@MODULE@.h"
 
 #include "CppStrict.h"
@@ -100,17 +83,8 @@ def main():
         print(f"File exists: {existing[0]} (use -f to overwrite)", file=sys.stderr)
         return 1
 
-    # Header date in the same format as the existing files, e.g. "27 paz 2026"
-    today = date.today()
-    values = {
-        "@MODULE@": args.module,
-        "@DATE@": f"{today.day} {MONTHS[today.month - 1]} {today.year}",
-        "@AUTHOR@": getpass.getuser(),
-    }
-
     for path, text in files.items():
-        for placeholder, value in values.items():
-            text = text.replace(placeholder, value)
+        text = text.replace("@MODULE@", args.module)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(text.encode("utf-8"))
         print(f"Created: {path}")

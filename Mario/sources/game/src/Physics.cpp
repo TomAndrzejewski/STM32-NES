@@ -9,8 +9,8 @@
 
 #include <string.h>
 
-#include "Game_Defs.h"
-#include "Game_Types.h"
+#include "GameDefs.h"
+#include "GameTypes.h"
 #include "Input.h"
 #include "Level.h"
 #include "BoardAssert.h"

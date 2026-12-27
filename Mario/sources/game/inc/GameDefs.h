@@ -1,5 +1,5 @@
 /*
- * Game_Defs.h
+ * GameDefs.h
  *
  *  Created on: 1 lip 2026
  *      Author: Tomek Andrzejewski

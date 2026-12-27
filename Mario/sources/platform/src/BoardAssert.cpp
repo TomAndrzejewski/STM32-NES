@@ -9,7 +9,7 @@
 #include "core_cm4.h"
 
 #include "BoardAssert.h"
-#include "printf_logger.h"
+#include "Logger.h"
 
 void BOARD_AssertFailed(const char* func, int line)
 {

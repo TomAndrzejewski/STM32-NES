@@ -7,7 +7,7 @@
 
 #include "GraphicsAssets.h"
 
-#include "Game_Types.h"
+#include "GameTypes.h"
 
 
 static const uint16_t mario_small_standstill_16x16_dma[256] = {

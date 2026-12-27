@@ -9,7 +9,7 @@
 
 #include <stddef.h>
 
-#include "Game_Types.h"
+#include "GameTypes.h"
 #include "GameState.h"
 #include "Geometry.h"
 #include "Level.h"

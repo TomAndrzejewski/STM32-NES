@@ -140,9 +140,9 @@ function(mario_apply_settings TARGET OPTIMIZATION)
     # External/system headers: CMSIS, STM32 device headers, LL.
     # Marked as SYSTEM so clangd/compiler treats them as system headers.
     target_include_directories(${TARGET} SYSTEM PRIVATE
-        ${CMAKE_SOURCE_DIR}/ThirdParty/CMSIS
-        ${CMAKE_SOURCE_DIR}/ThirdParty/Device
-        ${CMAKE_SOURCE_DIR}/ThirdParty/Device/LowLayer
+        ${CMAKE_SOURCE_DIR}/third_party/CMSIS
+        ${CMAKE_SOURCE_DIR}/third_party/Device
+        ${CMAKE_SOURCE_DIR}/third_party/Device/LowLayer
     )
 
     # -------------------------------------------------------------------------

@@ -1,5 +1,5 @@
 /*
- * Game_Types.h
+ * GameTypes.h
  *
  *  Created on: 30 cze 2026
  *      Author: tomasz
@@ -12,7 +12,7 @@
 
 #include "Geometry.h"
 #include "RenderEngine.h"
-#include "Game_Defs.h"
+#include "GameDefs.h"
 
 
 // Systems:

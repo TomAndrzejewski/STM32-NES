@@ -8,7 +8,7 @@
 #ifndef SOURCES_INC_RENDERER_H_
 #define SOURCES_INC_RENDERER_H_
 
-#include "Game_Types.h"
+#include "GameTypes.h"
 
 void    RENDERER_Update(GameContext_t* ctx);
 void    RENDERER_FirstRender(const GameContext_t* ctx, bool renderOnlyBackground);

@@ -10,11 +10,11 @@
 #include <stddef.h>
 
 #include "Game.h"
-#include "Game_Defs.h"
-#include "Game_Types.h"
+#include "GameDefs.h"
+#include "GameTypes.h"
 #include "BoardAssert.h"
 #include "Physics.h"
-#include "printf_logger.h"
+#include "Logger.h"
 #include "BoardFunctions.h"
 
 

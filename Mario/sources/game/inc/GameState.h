@@ -11,7 +11,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#include "Game_Types.h"
+#include "GameTypes.h"
 
 // Game systems that a game state can switch on or off
 #define GAME_SYSTEM_SIMULATION_TIME		(0x00000001)

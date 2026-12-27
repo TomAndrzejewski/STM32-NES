@@ -8,7 +8,7 @@
 #ifndef SOURCES_INC_LEVEL_H_
 #define SOURCES_INC_LEVEL_H_
 
-#include "Game_Types.h"
+#include "GameTypes.h"
 #include "Sound.h"
 
 

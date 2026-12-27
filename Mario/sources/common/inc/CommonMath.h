@@ -1,5 +1,5 @@
 /*
- * Common_Math.h
+ * CommonMath.h
  *
  *  Created on: 11 paz 2026
  *      Author: tomasz

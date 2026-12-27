@@ -1,12 +1,12 @@
 /*
- * printf_logger.h
+ * Logger.h
  *
  *  Created on: 23 kwi 2026
  *      Author: tomas
  */
 
-#ifndef PRINTF_LOGGER_H_
-#define PRINTF_LOGGER_H_
+#ifndef LOGGER_H_
+#define LOGGER_H_
 
 #include <stdint.h>
 #include <stdarg.h>
@@ -22,4 +22,4 @@ void printf_uint(uint32_t value);
 
 #define LOG(msg) do { printf_str(msg); printf_str("\n"); } while(0)
 
-#endif /* PRINTF_LOGGER_H_ */
+#endif /* LOGGER_H_ */

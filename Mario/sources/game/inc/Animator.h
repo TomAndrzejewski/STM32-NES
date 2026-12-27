@@ -8,7 +8,7 @@
 #ifndef SOURCES_INC_ANIMATOR_H_
 #define SOURCES_INC_ANIMATOR_H_
 
-#include "Game_Types.h"
+#include "GameTypes.h"
 
 void    ANIMATOR_Update(GameContext_t* ctx);
 

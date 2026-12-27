@@ -9,7 +9,7 @@
 
 #include <math.h>
 
-#include "Game_Types.h"
+#include "GameTypes.h"
 #include "BoardAssert.h"
 
 

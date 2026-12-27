@@ -8,7 +8,7 @@
 #ifndef SOURCES_INC_INPUT_H_
 #define SOURCES_INC_INPUT_H_
 
-#include "Game_Types.h"
+#include "GameTypes.h"
 
 typedef enum {
     INPUT_ACTION_JUMP,

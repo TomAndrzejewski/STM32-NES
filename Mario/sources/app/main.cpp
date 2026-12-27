@@ -25,12 +25,12 @@
 #include "stm32f446xx.h"
 // #include "cmsis_gcc.h"
 
-#include "Common_Defs.h"
+#include "CommonDefs.h"
 #include "BoardDefs.h"
 #include "BoardFunctions.h"
 #include "FaultHandler.h"
 #include "StackMonitor.h"
-#include "printf_logger.h"
+#include "Logger.h"
 // #include "TimeoutTracker.h"
 
 #include "LCDControl.h"

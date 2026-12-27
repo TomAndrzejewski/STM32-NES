@@ -74,7 +74,7 @@ Gdy nie jesteś pewien, w jakim trybie jesteśmy, zapytaj, zamiast zgadywać.
 
 `Game` (pętla i kontekst gry) · `Level` · `ObjectsManager` · `Physics` · `Collision` ·
 `Animator` · `Camera` · `Renderer` / `RenderEngine` · `LCDControl` · `Input` / `PADControl` ·
-`Sound` · `GraphicsAssets` · `Game_*` / `Common_*` (typy, definicje, funkcje wspólne).
+`Sound` · `GraphicsAssets` · `Game*` / `Common*` (typy, definicje, funkcje wspólne).
 
 ### Migracja na C++
 
@@ -132,6 +132,21 @@ po mojej decyzji, a do tego czasu pytaj.
   - Analogiczne bloki kodu (np. te same kroki w kilku gałęziach) komentuj tak samo albo wcale,
     żeby różnica w komentarzach nie sugerowała różnicy w działaniu.
 
+### Pliki i katalogi
+
+- Warstwy w `sources/`: `app` (tylko `main.cpp`), `game` (logika gry), `drivers` (LCD, pad, bateria, audio),
+  `platform` (peryferia MCU, zegar, asercje, startup), `common` (kod bez sprzętu i bez wiedzy o grze).
+- W warstwie nagłówki w `inc/`, źródła w `src/`. Include samą nazwą pliku, bez ścieżki.
+- Zależności tylko w dół: `app → game → drivers → platform → common`. Warstwę można pominąć,
+  nie można sięgać w górę. Dostęp do rejestrów tylko w `drivers` i `platform`.
+- Jeden moduł to jedna para `Nazwa.h` i `Nazwa.cpp`, w `PascalCase`, z nazwą taką jak `namespace`
+  lub główna klasa. Sam `.h` wystarcza dla typów, stałych i szablonów.
+- Bez nowych zbiorczych plików `*_Types`, `*_Defs`, `*_Functions`: typ mieszka w module, który za niego odpowiada.
+- Nowe pliki bez nagłówka „Created on / Author”, bo to zapisuje git.
+- Nazwy narzucone przez narzędzia zostają bez zmian: `main.cpp`, `syscalls.c`, `sysmem.c`, plik startup, skrypt linkera.
+- Katalogi małymi literami, słowa rozdzielone `_` (`third_party`).
+- Istniejące odstępstwa w położeniu plików i zależnościach poprawiamy przy migracji danego modułu, nie osobno.
+
 ### Obsługa błędów
 
 - Błąd programisty (złamane założenie kodu) kończy się asercją, a nie kodem błędu.
@@ -149,7 +164,7 @@ po mojej decyzji, a do tego czasu pytaj.
 - Zmienne `static` (w pliku i w funkcji) z prefiksem `s_`, globalne z `g_`, lokalne i argumenty bez prefiksu.
 - Wyniki funkcje zwracają przez wskaźnik.
 - Stan gry przekazywany przez `GameContext_t* ctx`. Unikaj nowych zmiennych globalnych.
-- ID obiektów w zakresach z `Game_Types.h`. Rozmiary tablic z `Game_Defs.h`.
+- ID obiektów w zakresach z `GameTypes.h`. Rozmiary tablic z `GameDefs.h`.
 
 ### Układ pliku `.c`
 

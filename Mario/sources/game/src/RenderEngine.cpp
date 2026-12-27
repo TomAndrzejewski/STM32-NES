@@ -13,7 +13,7 @@
 #include "Geometry.h"
 #include "LCDControl.h"
 #include "BoardAssert.h"
-#include "Common_Defs.h"
+#include "CommonDefs.h"
 
 
 //----------------

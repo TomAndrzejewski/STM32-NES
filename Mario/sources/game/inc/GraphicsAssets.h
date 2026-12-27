@@ -8,7 +8,7 @@
 #ifndef SOURCES_INC_GRAPHICSASSETS_H_
 #define SOURCES_INC_GRAPHICSASSETS_H_
 
-#include "Game_Types.h"
+#include "GameTypes.h"
 
 ///////////////////
 // PLAYER

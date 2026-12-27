@@ -8,7 +8,7 @@
 #ifndef SOURCES_INC_GAME_H_
 #define SOURCES_INC_GAME_H_
 
-#include "Game_Types.h"
+#include "GameTypes.h"
 
 void    GAME_Init(void);
 void    GAME_Update(void);

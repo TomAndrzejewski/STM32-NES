@@ -1,5 +1,5 @@
 /*
- * printf_logger.c
+ * Logger.cpp
  *
  *  Created on: 23 kwi 2026
  *      Author: tomas
@@ -9,7 +9,7 @@
 
 #include "stm32f446xx.h"
 
-#include "printf_logger.h"
+#include "Logger.h"
 
 
 void printf_init(void)

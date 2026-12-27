@@ -10,7 +10,7 @@
 #include "BoardAssert.h"
 #include "RenderEngine.h"
 #include "BoardFunctions.h"
-#include "printf_logger.h"
+#include "Logger.h"
 
 #include "SPI.h"
 
