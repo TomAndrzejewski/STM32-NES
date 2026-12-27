@@ -105,7 +105,7 @@
                 "command": "python3"
             },
             "args": [
-                "clog.py"
+                "tools/start-log.py"
             ],
             "options": {
                 "cwd": "${workspaceFolder}"

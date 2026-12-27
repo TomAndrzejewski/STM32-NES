@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fail the build when the linked firmware contains forbidden C++ runtime symbols.
 
-Usage: check_elf_symbols.py [--skip-optimized-rules] <path to nm> <path to elf> [object files...]
+Usage: check-elf-symbols.py [--skip-optimized-rules] <path to nm> <path to elf> [object files...]
 
 Some rules (paths to abort) are valid only for optimized code: without optimization
 the compiler keeps dead branches, e.g. an unreachable "throw" inside std::visit.

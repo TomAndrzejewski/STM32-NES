@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Create <Module>.h and <Module>.cpp skeletons of a C++ namespace module, following CLAUDE.md.
 
-Usage: python cmodule.py <layer> <ModuleName> [-f]
+Usage: python tools/create-module.py <layer> <ModuleName> [-f]
   layer:      common | drivers | game | platform
   ModuleName: e.g. BatteryControl (file names and the namespace are derived from it)
   -f:         overwrite existing files
@@ -12,7 +12,7 @@ import re
 import sys
 from pathlib import Path
 
-SOURCES_DIR = Path(__file__).resolve().parent / "sources"
+SOURCES_DIR = Path(__file__).resolve().parents[1] / "sources"
 LAYERS = ["common", "drivers", "game", "platform"]
 
 HEADER_TEMPLATE = """\

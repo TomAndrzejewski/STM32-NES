@@ -8,7 +8,7 @@ set(MARIO_LINKER_SCRIPT
 )
 
 set(MARIO_CHECK_SYMBOLS_SCRIPT
-    ${CMAKE_SOURCE_DIR}/cmake/check_elf_symbols.py
+    ${CMAKE_SOURCE_DIR}/cmake/check-elf-symbols.py
 )
 
 # Runs the symbol check on every host OS
@@ -134,15 +134,14 @@ function(mario_apply_settings TARGET OPTIMIZATION)
         ${CMAKE_SOURCE_DIR}/sources/common/inc
         ${CMAKE_SOURCE_DIR}/sources/drivers/inc
         ${CMAKE_SOURCE_DIR}/sources/platform/inc
-        ${CMAKE_SOURCE_DIR}/sources/thirdparty/inc
     )
 
     # External/system headers: CMSIS, STM32 device headers, LL.
     # Marked as SYSTEM so clangd/compiler treats them as system headers.
     target_include_directories(${TARGET} SYSTEM PRIVATE
-        ${CMAKE_SOURCE_DIR}/third_party/CMSIS
-        ${CMAKE_SOURCE_DIR}/third_party/Device
-        ${CMAKE_SOURCE_DIR}/third_party/Device/LowLayer
+        ${CMAKE_SOURCE_DIR}/sources/thirdparty/CMSIS
+        ${CMAKE_SOURCE_DIR}/sources/thirdparty/Device
+        ${CMAKE_SOURCE_DIR}/sources/thirdparty/Device/LowLayer
     )
 
     # -------------------------------------------------------------------------

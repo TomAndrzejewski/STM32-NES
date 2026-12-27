@@ -13,7 +13,7 @@ The rules below make each of these problems **fail the build** instead of the MC
 |---|---|---|
 | 1. Compiler | `cmake/MarioTarget.cmake` | C++23 with `-fno-exceptions`, `-fno-rtti`, `-fno-threadsafe-statics`, stack frame limit of a single function, C++ warnings as errors |
 | 2. Linker | `cmake/MarioTarget.cmake` | allocation functions are wrapped (`--wrap`) and the wrappers do not exist, so any heap use is an undefined reference |
-| 3. Symbol check | `cmake/check_elf_symbols.py` | after every link, scans the elf and object files for forbidden symbols and fails with an explanation |
+| 3. Symbol check | `cmake/check-elf-symbols.py` | after every link, scans the elf and object files for forbidden symbols and fails with an explanation |
 | Runtime traps | `sources/platform/src/CppRuntime.cpp` | C++ runtime hooks the compiler may reference (`operator delete`, `__cxa_pure_virtual`) end in `BOARD_ASSERT` |
 | Fault report | `sources/platform/src/FaultHandler.cpp` | HardFault, MemManage, BusFault and UsageFault print where and why they happened instead of looping silently |
 | Stack monitor | `sources/platform/src/StackMonitor.cpp` | free RAM is filled with a pattern at start, the deepest stack use is reported with the game statistics |

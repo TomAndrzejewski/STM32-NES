@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Save the SWO output of the running target to build/Debug/swo_<date>.log.
 
-Usage: python clog.py
+Usage: python tools/start-log.py
 """
 
 import subprocess
@@ -11,7 +11,7 @@ from pathlib import Path
 
 
 def main():
-    log_dir = Path(__file__).resolve().parent / "build" / "Debug"
+    log_dir = Path(__file__).resolve().parents[1] / "build" / "Debug"
     log_dir.mkdir(parents=True, exist_ok=True)
     log_path = log_dir / f"swo_{datetime.now():%Y-%m-%d_%H-%M-%S}.log"
 

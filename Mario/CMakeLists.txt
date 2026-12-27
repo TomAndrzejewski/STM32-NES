@@ -25,8 +25,7 @@ file(GLOB MY_SOURCES    "sources/app/*.c"
                         "sources/drivers/src/*.c"
                         "sources/drivers/src/*.cpp"
                         "sources/platform/src/*.c"
-                        "sources/platform/src/*.cpp"
-                        "sources/thirdparty/src/*.c")
+                        "sources/platform/src/*.cpp")
 
 list(APPEND MY_SOURCES
     ${CMAKE_SOURCE_DIR}/sources/platform/src/startup_stm32f446retx.s

@@ -94,7 +94,7 @@ cmake --build --preset Debug --clean-first    # rebuild
 
 Te same polecenia działają na Windowsie i Linuksie. Wymagany jest Python 3.9+ (kontrola symboli po linkowaniu).
 Skrypty pomocnicze (na Linuksie `python3`): `python defence/run.py` (testy warstwy obronnej),
-`python cmodule.py <warstwa> <Moduł>` (szkielet modułu C++), `python clog.py` (log SWO do pliku).
+`python tools/create-module.py <warstwa> <Moduł>` (szkielet modułu C++), `python tools/start-log.py` (log SWO do pliku).
 
 ---
 
@@ -136,6 +136,7 @@ po mojej decyzji, a do tego czasu pytaj.
 
 - Warstwy w `sources/`: `app` (tylko `main.cpp`), `game` (logika gry), `drivers` (LCD, pad, bateria, audio),
   `platform` (peryferia MCU, zegar, asercje, startup), `common` (kod bez sprzętu i bez wiedzy o grze).
+- `sources/thirdparty/`: kod producenta (CMSIS, LL). Nie jest warstwą, nie zmieniamy w nim plików ani nazw.
 - W warstwie nagłówki w `inc/`, źródła w `src/`. Include samą nazwą pliku, bez ścieżki.
 - Zależności tylko w dół: `app → game → drivers → platform → common`. Warstwę można pominąć,
   nie można sięgać w górę. Dostęp do rejestrów tylko w `drivers` i `platform`.
@@ -144,7 +145,8 @@ po mojej decyzji, a do tego czasu pytaj.
 - Bez nowych zbiorczych plików `*_Types`, `*_Defs`, `*_Functions`: typ mieszka w module, który za niego odpowiada.
 - Nowe pliki bez nagłówka „Created on / Author”, bo to zapisuje git.
 - Nazwy narzucone przez narzędzia zostają bez zmian: `main.cpp`, `syscalls.c`, `sysmem.c`, plik startup, skrypt linkera.
-- Katalogi małymi literami, słowa rozdzielone `_` (`third_party`).
+- Skrypty uruchamiane ręcznie w `tools/`. Skrypty builda zostają w `cmake/`, a testów obok testów.
+- Katalogi i skrypty małymi literami, słowa rozdzielone myślnikiem (`copy-elision`, `create-module.py`).
 - Istniejące odstępstwa w położeniu plików i zależnościach poprawiamy przy migracji danego modułu, nie osobno.
 
 ### Obsługa błędów

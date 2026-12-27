@@ -4,7 +4,7 @@
 Each log line holds tab-separated integers, the last one being VBAT in mV.
 The chart is saved as a PNG next to the log file.
 
-Usage: ./plot_vbat.py logs/swo_VBAT.log [--period 1.0] [--show]
+Usage: python tools/plot-vbat.py logs/swo_VBAT.log [--period 1.0] [--show]
 """
 
 import argparse
