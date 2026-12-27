@@ -30,7 +30,6 @@ typedef struct {
 } Rect_t;
 
 int RECT_CalcArea(const Rect_t* rect);
-int RECT_CalcArea2(const Rect_t* rect);
 int RECT_CalcXLen(const Rect_t* rect);
 int RECT_CalcYLen(const Rect_t* rect);
 

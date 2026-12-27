@@ -417,8 +417,8 @@ void GAME_RestartLevel(void)
 	Rect_t screenRect;
 	screenRect.p1.x = 0;
 	screenRect.p1.y = 0;
-	screenRect.p2.x = 319;
-	screenRect.p2.y = 239;
+	screenRect.p2.x = LCD_WIDTH;
+	screenRect.p2.y = LCD_HEIGHT;
 	LCD_DrawRect(screenRect, 0);
 	RE_RenderFullBackgroud(LCD_COLOR_BLUESKY);
 

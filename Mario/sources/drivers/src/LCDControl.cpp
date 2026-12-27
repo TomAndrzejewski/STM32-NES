@@ -117,8 +117,8 @@ void LCD_init(void)
 	Rect_t screenRect;
 	screenRect.p1.x = 0;
 	screenRect.p1.y = 0;
-	screenRect.p2.x = 319;
-	screenRect.p2.y = 239;
+	screenRect.p2.x = LCD_WIDTH;
+	screenRect.p2.y = LCD_HEIGHT;
 
 	LCD_DrawRect(screenRect, 0);
 	RE_RenderFullBackgroud(LCD_Colors[LCD_WHITE]);
@@ -141,25 +141,27 @@ void LCD_SendRect_DMA(uint8_t* buffer, uint16_t length)
 	DMA2_SPI1_Send_NoBlock();
 }
 
-void LCD_DrawRect(Rect_t baseRect, int LCDOffsetX)
+void LCD_DrawRect(const Rect_t baseRect, int LCDOffsetX)
 {
-	Rect_t lcdRect = baseRect;
+	Point_t p1 = baseRect.p1;
+	// Conversion from Rect_t rule about p2 to the rule LCD requires.
+	Point_t p2 = { .x = baseRect.p2.x - 1, .y = baseRect.p2.y - 1 };
 
-	lcdRect.p1.x = (baseRect.p1.x + (LCD_WIDTH - LCDOffsetX)) % LCD_WIDTH;
-	lcdRect.p2.x = (baseRect.p2.x + (LCD_WIDTH - LCDOffsetX)) % LCD_WIDTH;
-	if (lcdRect.p1.x < 0 ||  lcdRect.p2.x < 0)
+	p1.x = (p1.x + (LCD_WIDTH - LCDOffsetX)) % LCD_WIDTH;
+	p2.x = (p2.x + (LCD_WIDTH - LCDOffsetX)) % LCD_WIDTH;
+	if (p1.x < 0 || p2.x < 0)
 	{
-		delay(1);
+		printf_v("SetRectToDraw err 1: x1: %d x2: %d y1: %d  y2: %d\n", p1.x, p2.x, p1.y, p2.y);
 	}
 
-	uint16_t x = lcdRect.p1.x;
-	uint16_t y = lcdRect.p1.y;
-	uint16_t w = lcdRect.p2.x-lcdRect.p1.x;
-	uint16_t h = lcdRect.p2.y-lcdRect.p1.y;
+	uint16_t x = p1.x;
+	uint16_t y = p1.y;
+	uint16_t w = p2.x - p1.x;
+	uint16_t h = p2.y - p1.y;
 	int ret = LCD_SetRectToDraw(x, y, w, h);
 	if (ret < 0)
 	{
-		printf_v("SetRectToDraw err: %d %d %d %d (%d)\n", x, y, w, h, ret);
+		printf_v("SetRectToDraw err 2: %d %d %d %d (%d)\n", x, y, w, h, ret);
 	}
 
 	LCD_SPI_SendCmd_U8(LCD_RAMWR);

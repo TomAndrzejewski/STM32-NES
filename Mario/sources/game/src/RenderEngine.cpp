@@ -64,33 +64,16 @@ void RE_Init()
 void RE_SendRect(Rect_t inputRect, int LCDOffsetX)
 {
 	Rect_t baseRect = inputRect;
-	// Translate to LCD coordinates
-	if (baseRect.p1.x == LCD_WIDTH)
-	{
-		baseRect.p1.x = LCD_WIDTH - 1;
-	}
-	if (baseRect.p1.y == LCD_HEIGHT)
-	{
-		baseRect.p1.y = LCD_HEIGHT - 1;
-	}
-	if (baseRect.p2.x > 0)
-	{
-		baseRect.p2.x--;
-	}
-	if (baseRect.p2.y > 0)
-	{
-		baseRect.p2.y--;
-	}
 
-	if (baseRect.p1.x < LCDOffsetX && baseRect.p2.x >= LCDOffsetX)
+	if (baseRect.p1.x < LCDOffsetX && baseRect.p2.x > LCDOffsetX)
 	{
 		// Draw two rectangles divided by vertical scroll
 
 		// left rectangle
 		Rect_t leftRect = baseRect;
-		leftRect.p2.x = LCDOffsetX - 1;
+		leftRect.p2.x = LCDOffsetX;
 
-		int leftRectArea = RECT_CalcArea2(&leftRect);
+		int leftRectArea = RECT_CalcArea(&leftRect);
 		LCD_DrawRect(leftRect, LCDOffsetX);
 
 		RE_SendFB_withOffset(leftRectArea, 0, false);
@@ -99,7 +82,7 @@ void RE_SendRect(Rect_t inputRect, int LCDOffsetX)
 		Rect_t rightRect = baseRect;
 		rightRect.p1.x = LCDOffsetX;
 
-		int rightRectArea = RECT_CalcArea2(&rightRect);
+		int rightRectArea = RECT_CalcArea(&rightRect);
 		LCD_DrawRect(rightRect, LCDOffsetX);
 
 		RE_SendFB_withOffset(rightRectArea, leftRectArea, true);
@@ -108,7 +91,7 @@ void RE_SendRect(Rect_t inputRect, int LCDOffsetX)
 	else
 	{
 		// Draw one rectangle
-		int baseRectArea = RECT_CalcArea2(&baseRect);
+		int baseRectArea = RECT_CalcArea(&baseRect);
 		LCD_DrawRect(baseRect, LCDOffsetX);
 
 		RE_SendFB(baseRectArea);
@@ -247,23 +230,6 @@ void RE_RenderSprite(const Sprite_t* sprite, SpriteRender_t renderContext, bool 
 
 	RE_FillSprite(sprite, &renderContext);
 
-	// Translate to LCD coordinates
-	if (renderContext.baseRect.p1.x == LCD_WIDTH)
-	{
-		renderContext.baseRect.p1.x = LCD_WIDTH - 1;
-	}
-	if (renderContext.baseRect.p1.y == LCD_HEIGHT)
-	{
-		renderContext.baseRect.p1.y = LCD_HEIGHT - 1;
-	}
-	if (renderContext.baseRect.p2.x > 0)
-	{
-		renderContext.baseRect.p2.x--;
-	}
-	if (renderContext.baseRect.p2.y > 0)
-	{
-		renderContext.baseRect.p2.y--;
-	}
 	LCD_DrawRect(renderContext.baseRect, renderContext.LCDOffsetX);
 
 	RE_SendFB(baseRectArea);

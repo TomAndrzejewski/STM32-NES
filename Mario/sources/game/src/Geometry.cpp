@@ -27,16 +27,6 @@ int RECT_CalcArea(const Rect_t* rect)
 	return area;
 }
 
-int RECT_CalcArea2(const Rect_t* rect)
-{
-	BOARD_ASSERT(rect != NULL);
-
-	int a = abs(rect->p1.x - rect->p2.x) + 1;
-	int b = abs(rect->p1.y - rect->p2.y) + 1;
-	int area = a*b;
-	return area;
-}
-
 int RECT_CalcXLen(const Rect_t* rect)
 {
 	BOARD_ASSERT(rect != NULL);

@@ -26,7 +26,7 @@ void LCD_ReadAvailableRegisters(void);
 
 void LCD_WriteVertScrollDef(void);
 void LCD_WriteVertScrollStartAddr(uint16_t startAddr);
-void LCD_DrawRect(Rect_t baseRect, int LCDOffsetX);
+void LCD_DrawRect(const Rect_t baseRect, int LCDOffsetX);
 
 void LCD_SendRect_DMA(uint8_t* buffer, uint16_t length);
 
